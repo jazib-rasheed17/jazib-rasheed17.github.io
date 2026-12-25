@@ -105,7 +105,7 @@ c.onlostpointercapture=c.onpointercancel=c.onpointerup=()=>drag=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)run(false)});
 reduce.addEventListener('change',e=>{if(e.matches){run(false);stopMedia()}});
 const resize=new ResizeObserver(entries=>{for(const {target} of entries)if(target===c)draw();else paint(target)});
-resize.observe(c);draw();run(!reduce.matches&&!document.hidden);
+resize.observe(c);draw();run(false);
 if('IntersectionObserver' in window)new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)run(false)}).observe(c);
 function paint(canvas){
  const ctx=setup(canvas);if(!ctx)return;

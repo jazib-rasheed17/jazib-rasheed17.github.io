@@ -2,10 +2,15 @@
 window.reportFacts={};
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
 const make=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
-function group(key,fn){const btns=all('[data-'+key+']');btns.forEach(b=>b.onclick=()=>{btns.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));fn(b.dataset[key])})}
-group('group',key=>{for(const k of ['public','concepts'])$('#'+k).hidden=key!==k});
-group('layer',i=>$('#layer').textContent=['Standardize source fields and data types. Keep the source identifiers so a record can be traced back.','Join related records and define reusable rules once. Test the expected grain before aggregating.','Shape a model around a reporting question and reconcile its totals with the upstream data.'][i]);
-group('role',r=>$('#role').textContent=r+' role · North visible · South '+(r==='Regional'?'hidden':'visible'));
+function group(key,fn){const btns=all('[data-'+key+']');btns.forEach(b=>b.onclick=()=>{btns.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));fn(b.getAttribute('data-'+key))})}
+group('layer',i=>$('#layer').textContent=['Standardize source fields and data types. Keep the source identifiers so a record can be traced back.','Join related records and define reusable rules once. Test the expected grain before aggregating.','Shape a model around a reporting question and reconcile its totals with the upstream data.','Expose useful datasets or metrics to downstream products, such as a report, dashboard or analysis.'][i]);
+group('role',r=>{
+ const records=all('[data-demo-scope]');
+ records.forEach(row=>{row.hidden=r==='Scoped'&&row.dataset.demoScope!=='Orbit'});
+ $('#role').textContent=(r==='Scoped'?'Orbit only':'Both groups')+' · '+records.filter(row=>!row.hidden).length+' of '+records.length+' fictional rows visible.';
+});
+group('stack',i=>$('#stack-result').textContent=['ClickHouse provides the analytical database where modeled data can be queried.','dbt organizes SQL transformations into models and makes dependencies explicit.','Downstream reporting can use modeled data to answer defined analytical questions.'][i]);
+group('report-flow',i=>$('#report-flow').textContent=['Start with a question and define what the report is meant to explain.','Use Claude to shape an outline and a first explanation from approved inputs.','Check each calculation, reconcile the figures and separate observations from interpretations.','Write a clear story and review it against the verified results before sharing.'][i]);
 const menu=$('#menu'),nav=$('nav');
 function menuOpen(v){nav.classList.toggle('open',v);menu.setAttribute('aria-expanded',String(v));menu.textContent=v?'Close':'Menu'}
 menu.onclick=()=>menuOpen(!nav.classList.contains('open'));nav.onclick=()=>menuOpen(false);

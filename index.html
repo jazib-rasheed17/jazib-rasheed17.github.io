@@ -7,12 +7,13 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="reports.css">
 <link rel="stylesheet" href="explore.css">
+<link rel="stylesheet" href="projects.css">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap nav">
 <a class="brand" href="#main"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Jazib Rasheed</a>
 <button id="menu" aria-controls="navigation" aria-expanded="false">Menu</button>
-<nav aria-label="Main" id="navigation"><a href="#main">Home</a><a href="#work">Work</a><a href="#reports">Reports</a><a href="#articles">Visual Articles</a><a href="#gallery">Gallery</a><a href="#about">About</a><a href="#skills">Skills</a></nav>
+<nav aria-label="Main" id="navigation"><a href="#main">Home</a><a href="#reports">Reports</a><a href="#projects">Projects</a><a href="#articles">Visual Articles</a><a href="#gallery">Gallery</a><a href="#about">About</a><a href="#skills">Skills</a></nav>
 <a class="linkedin" href="https://www.linkedin.com/in/jazibrasheed-thedatavizard/"><b aria-hidden="true">in</b> LinkedIn</a>
 </div></header>
 <main id="main">
@@ -24,26 +25,28 @@
   <div><p class="salute">Jazib Rasheed</p><p class="welcome-note">AI-first analytics engineer</p></div>
 </div>
 <h1 id="title">Build the model.<br><em>Tell the story.</em></h1>
-<p class="bio">I build data models, automate workflows with AI, and design charts you can explore.</p>
-<div class="actions"><a class="button" href="#work">See selected work</a><a class="textlink" href="#reports">Explore reports</a></div>
+<p class="bio">I build data models in ClickHouse, create reports with AI, and design visuals you can explore.</p>
+<div class="actions"><a class="button" href="#reports">Explore reports <span aria-hidden="true">↗</span></a><a class="textlink" href="#projects">View projects</a></div>
 </div>
 <figure class="hex-lab" aria-labelledby="hex-title">
+  <figcaption class="hex-stage-header"><div><h2 id="hex-title">Hex field</h2><span class="hex-label">127 columns · Synthetic values</span></div><span class="hex-stage-hint">Interactive 3D grid</span></figcaption>
   <div class="hex-scene">
     <canvas id="hex-map" role="img" aria-describedby="hex-help" aria-label="Synthetic hexagonal grid. Each column shows one unitless value. Controls and all values follow."></canvas>
     <div id="hex-pin" aria-hidden="true"></div>
   </div>
-  <figcaption><div><strong id="hex-title">Hex field</strong><span class="hex-label">Synthetic data</span></div>
+  <div class="hex-control-bar">
     <div class="hex-controls" role="group" aria-label="Column chart camera">
       <button id="hex-run" type="button">Rotate</button>
       <button id="hex-top" type="button">Top view</button>
+      <button id="hex-peak" type="button">Find peak</button>
       <button id="hex-reset" type="button">Reset</button>
     </div>
-  </figcaption>
+  </div>
   <p id="hex-help">Drag to rotate or select a column to inspect it. Height and colour show a fictional value from 0 to 100.</p>
   <div class="hex-tools">
     <label>Angle <input id="hex-angle" aria-label="Rotation angle in degrees" type="range" min="0" max="359" step="1" value="25"></label>
     <label>Column <input id="hex-index" aria-label="Inspect column in grid order" type="range" min="1" max="127" value="64"></label>
-    <output id="hex-output" for="hex-index"></output>
+    <output id="hex-output" for="hex-index" aria-live="polite" aria-atomic="true"></output>
   </div>
   <details id="hex-details"><summary>Explore all column values</summary>
    <p>Read across each row in the unrotated top view. Use Left and Right to move through values, then Enter to select. The grid has no geographic reference.</p>
@@ -51,33 +54,9 @@
   </details>
 </figure>
 </section></div>
-<section id="work" class="wrap block">
-<div class="heading"><h2>Selected work</h2><div class="switch" aria-label="Project category" role="group"><button aria-pressed="true" data-group="public">Public projects</button><button aria-pressed="false" data-group="concepts">Engineering concepts</button></div></div>
-<div id="public" class="pair">
-<article><a class="project" href="https://public.tableau.com/app/profile/thedatavizard/viz/MypersonalLinkedINEngagementandImpressionsStory/MyLinkedInGrowth#1">
-<div class="cover blue"><canvas id="engagement" aria-hidden="true"></canvas><span class="in" aria-hidden="true">in</span><small>Cover illustration</small></div>
-<p class="kicker">Public work · Tableau Public</p><h3>My personal LinkedIn Engagement and Impressions Story</h3>
-<p>I built this Tableau story to follow my LinkedIn growth and explore how engagement and impressions changed over time.</p>
-<span class="textlink">Explore on Tableau Public</span></a></article>
-<article><a class="project" href="https://jazibrasheed.wixsite.com/thedatavizard/projects">
-<div class="cover noise"><canvas id="brooklyn" aria-hidden="true"></canvas><small>Cover illustration</small></div>
-<p class="kicker">Public work · Interactive dashboard</p><h3>Noise Complaints</h3><p>For this Brooklyn, New York dashboard, I combined sparklines and slope charts so readers can follow trends and compare changes in noise complaints.</p>
-<span class="textlink">View the dashboard on Wix</span></a></article>
-</div>
-<div id="concepts" hidden>
-<p class="deck">Illustrative approaches to common analytics problems. These examples use generic roles and workflows.</p>
-<details open><summary>Medallion data modeling</summary><p>How can a team reuse transformations across reports? I separate the work into three layers and check the inputs and outputs at each boundary.</p>
-<div class="switch" role="group" aria-label="Model layers"><button data-layer="0" aria-pressed="true">Staging</button><button data-layer="1" aria-pressed="false">Intermediate</button><button data-layer="2" aria-pressed="false">Marts</button></div><p class="answer" id="layer" aria-live="polite">Standardize source fields and data types. Keep the source identifiers so a record can be traced back.</p></details>
-<details><summary>Row-level security in ClickHouse</summary><p>Define what each role can read, apply row policies in the database, and test both allowed and excluded records. Switch roles to see how the scope changes in this simulation.</p>
-<div class="switch" role="group" aria-label="Illustrative role"><button data-role="Regional" aria-pressed="true">Regional</button><button data-role="Global" aria-pressed="false">Global</button></div>
-<p class="answer" id="role" aria-live="polite">Regional role · North visible · South hidden</p></details>
-<details><summary>Metabase cleanup</summary><p>Make it easier to find the right dashboard. Inventory collections, check which questions feed each dashboard, review possible duplicates with their owners, and verify dependencies before archiving anything.</p></details>
-<details><summary>AI-assisted reporting</summary><p>Use Claude to draft a report outline from approved metric definitions. Run the calculations in SQL, reconcile totals with the underlying models, then review the wording against the results before sharing.</p></details>
-</div>
-</section>
 <section id="reports" class="block wrap">
 <div class="heading"><h2>Reports</h2></div>
-<p class="report-intro">Five fictional scenarios, one approach: start with a question, explain the pattern, and make the calculation traceable. For real public projects, see <a class="textlink" href="#work">Selected work</a>.</p>
+<p class="report-intro">Five fictional scenarios, one approach: start with a question, explain the pattern, and make the calculation traceable. For real public dashboards, see <a class="textlink" href="#public">Projects</a>.</p>
 <div class="report-index" role="group" aria-label="Jump to a report">
 <a href="#mosaic">Mosaic alignment</a><a href="#puzzle">Puzzle completion</a><a href="#queue">Render queue</a><a href="#palette-study">Color mix</a><a href="#reportList">Signal peaks</a></div>
 <article id="mosaic" class="lab-report" aria-labelledby="mosaic-title">
@@ -235,6 +214,71 @@
 <details id="values"><summary>View values for this sensor</summary><p>Opening the values pauses the animation.</p><div id="numbers"></div></details>
 </div></figure>
 </div></div>
+</section>
+<section id="projects" class="wrap block projects" aria-labelledby="projects-title">
+<span id="work" class="legacy-anchor" aria-hidden="true"></span>
+<div class="heading project-heading"><div><h2 id="projects-title">Projects</h2><p class="project-intro">A selection of my work in analytics engineering, access control and reporting.</p></div>
+<div class="project-jumps" aria-label="Project sections"><a href="#public">Public dashboards</a><a href="#more-projects">More projects</a></div></div>
+<p class="project-disclaimer">Project descriptions reflect my stated work. Artwork and interactive examples explain general concepts, not production systems or client results.</p>
+<div id="concepts" class="project-grid">
+<details class="project-card" id="project-modeling">
+  <summary><div class="project-art art-modeling"><img src="media/project-artwork.jpg" alt="" loading="lazy" decoding="async"><span>Illustrative artwork</span></div><div class="project-card-copy"><p class="project-tag">ClickHouse · dbt</p><h3>Data Modeling &amp; Scalable Analytics</h3><p>Creating modeling layers with ClickHouse and dbt.</p><span class="project-open"><span class="open-label">View project</span><span class="close-label">Hide details</span><span class="project-indicator" aria-hidden="true"></span></span></div></summary>
+  <div class="project-detail"><h4>Project scope</h4><p>My work includes creating data modeling layers in ClickHouse and dbt. ClickHouse is the analytical database focus; dbt is used for modeling.</p>
+  <div class="project-demo"><p class="demo-label">Illustrative technology relationship</p><h5>What each part contributes</h5>
+  <div class="project-options" role="group" aria-label="Modeling technology"><button type="button" data-stack="0" aria-pressed="true">ClickHouse</button><button type="button" data-stack="1" aria-pressed="false">dbt</button><button type="button" data-stack="2" aria-pressed="false">Reporting</button></div>
+  <p class="demo-result" id="stack-result" role="status">ClickHouse provides the analytical database where modeled data can be queried.</p>
+  <p class="demo-note">This generic relationship is not a diagram of my implementation, actual schema or performance.</p></div></div>
+</details>
+<details class="project-card" id="project-medallion">
+  <summary><div class="project-art art-medallion"><img src="media/project-artwork.jpg" alt="" loading="lazy" decoding="async"><span>Illustrative artwork</span></div><div class="project-card-copy"><p class="project-tag">Analytics architecture</p><h3>Medallion architecture</h3><p>Organizing data into modeling layers for downstream products.</p><span class="project-open"><span class="open-label">View project</span><span class="close-label">Hide details</span><span class="project-indicator" aria-hidden="true"></span></span></div></summary>
+  <div class="project-detail"><h4>Project scope</h4><p>My work includes medallion architecture and layered data modeling. A layered approach separates preparation, transformations, reporting models and the products that use them.</p>
+  <div class="project-demo"><p class="demo-label">Illustrative workflow · Not a production diagram</p><h5>From staging to products</h5>
+  <div class="workflow-flow" role="group" aria-label="Illustrative workflow layers, from staging through intermediate and marts to products"><button type="button" data-layer="0" aria-pressed="true"><span class="layer-icon" aria-hidden="true"></span>Staging</button><span class="workflow-arrow" aria-hidden="true">→</span><button type="button" data-layer="1" aria-pressed="false"><span class="layer-icon" aria-hidden="true"></span>Intermediate</button><span class="workflow-arrow" aria-hidden="true">→</span><button type="button" data-layer="2" aria-pressed="false"><span class="layer-icon" aria-hidden="true"></span>Marts</button><span class="workflow-arrow" aria-hidden="true">→</span><button type="button" data-layer="3" aria-pressed="false"><span class="layer-icon" aria-hidden="true"></span>Products</button></div>
+  <p class="demo-result" id="layer" role="status">Standardize source fields and data types. Keep the source identifiers so a record can be traced back.</p>
+  <p class="demo-note">Select a layer to explore its general purpose. No actual tables, architecture or deployment details are shown.</p></div></div>
+</details>
+<details class="project-card" id="project-rls">
+  <summary><div class="project-art art-rls"><img src="media/project-artwork.jpg" alt="" loading="lazy" decoding="async"><span>Illustrative artwork</span></div><div class="project-card-copy"><p class="project-tag">ClickHouse · Data access · Ongoing</p><h3>Row-level security (RLS)</h3><p>Controlling which rows can be visible to different access scopes.</p><span class="project-open"><span class="open-label">View project</span><span class="close-label">Hide details</span><span class="project-indicator" aria-hidden="true"></span></span></div></summary>
+  <div class="project-detail"><h4>Project scope</h4><p>My row-level security work is ongoing. RLS applies access rules to the rows a query can return, rather than simply hiding a chart or column.</p>
+  <div class="project-demo"><p class="demo-label">Fictional demonstration · Not a security policy</p><h5>The same dataset, different visible rows</h5>
+  <div class="project-options" role="group" aria-label="Fictional access scope"><button type="button" data-role="Scoped" aria-pressed="true">Orbit only</button><button type="button" data-role="All" aria-pressed="false">Both groups</button></div>
+  <p id="role" class="demo-result" role="status">Orbit only · 2 of 4 fictional rows visible.</p>
+  <div class="rls-table" role="region" aria-label="Fictional visible rows"><table><caption>Invented shape counts</caption><thead><tr><th scope="col">Fictional group</th><th scope="col">Shape</th><th scope="col">Count</th></tr></thead><tbody><tr data-demo-scope="Orbit"><td>Orbit</td><td>Circle</td><td>14</td></tr><tr data-demo-scope="Prism" hidden><td>Prism</td><td>Triangle</td><td>9</td></tr><tr data-demo-scope="Orbit"><td>Orbit</td><td>Square</td><td>21</td></tr><tr data-demo-scope="Prism" hidden><td>Prism</td><td>Hexagon</td><td>12</td></tr></tbody></table></div>
+  <p class="demo-note">The demonstration hides fictional rows in the browser. It is not real access enforcement, a SQL policy, or an example of production data.</p></div></div>
+</details>
+<details class="project-card" id="project-claude">
+  <summary><div class="project-art art-claude"><img src="media/project-artwork.jpg" alt="" loading="lazy" decoding="async"><span>Illustrative artwork</span></div><div class="project-card-copy"><p class="project-tag">Claude · Reporting</p><h3>Claude report creation</h3><p>Creating reports with Claude, connecting analytical questions with clear communication.</p><span class="project-open"><span class="open-label">View project</span><span class="close-label">Hide details</span><span class="project-indicator" aria-hidden="true"></span></span></div></summary>
+  <div class="project-detail"><h4>Project scope</h4><p>My work includes creating reports with Claude. The broader aim of a report is to turn a question and its data into a readable explanation.</p>
+  <div class="project-demo"><p class="demo-label">Illustrative reporting workflow</p><h5>From a question to a reviewed report</h5>
+  <div class="project-options" role="group" aria-label="Illustrative reporting steps"><button type="button" data-report-flow="0" aria-pressed="true">Question</button><button type="button" data-report-flow="1" aria-pressed="false">Draft</button><button type="button" data-report-flow="2" aria-pressed="false">Check</button><button type="button" data-report-flow="3" aria-pressed="false">Story</button></div>
+  <p class="demo-result" id="report-flow" role="status">Start with a question and define what the report is meant to explain.</p>
+  <p class="demo-note">This is a general explanation, not a claim about a client workflow or report outcome. <a class="textlink" href="#reports">Explore the fictional reports</a> separately.</p></div></div>
+</details>
+</div>
+<div id="public" class="project-subsection">
+<div class="subheading"><h3>Public dashboards</h3><p>Explore the original public work.</p></div>
+<div class="pair public-pair">
+<article class="public-card"><a class="project" href="https://public.tableau.com/app/profile/thedatavizard/viz/MypersonalLinkedINEngagementandImpressionsStory/MyLinkedInGrowth#1">
+<div class="cover blue"><canvas id="engagement" aria-hidden="true"></canvas><span class="in" aria-hidden="true">in</span><small>Cover illustration</small></div>
+<div class="public-copy"><p class="kicker">Public work · Tableau Public</p><h3>My personal LinkedIn Engagement and Impressions Story</h3>
+<p>I built this Tableau story to follow my LinkedIn growth and explore how engagement and impressions changed over time.</p>
+<span class="textlink">Explore on Tableau Public</span></div></a></article>
+<article class="public-card"><a class="project" href="https://jazibrasheed.wixsite.com/thedatavizard/projects">
+<div class="cover noise"><canvas id="brooklyn" aria-hidden="true"></canvas><small>Cover illustration</small></div>
+<div class="public-copy"><p class="kicker">Public work · Interactive dashboard</p><h3>Noise Complaints</h3><p>For this Brooklyn, New York dashboard, I combined sparklines and slope charts so readers can follow trends and compare changes in noise complaints.</p>
+<span class="textlink">View the dashboard on Wix</span></div></a></article>
+</div></div>
+<div id="more-projects" class="project-subsection">
+<div class="subheading"><h3>More projects</h3><p>Additional projects from my LinkedIn profile, summarized without private work details.</p></div>
+<div class="archive-grid">
+<details class="archive-card"><summary><span><strong>Metabase Cleanup</strong><small>Analytics workspace · Ongoing</small></span></summary><div><p>An ongoing effort to keep analytics content in Metabase organized and maintainable.</p><p class="demo-note">No actual workspace or results are shown.</p></div></details>
+<details class="archive-card"><summary><span><strong>Data Analysis of Sleep Apnea survey data</strong><small>Survey analysis</small></span></summary><div><p>Analyzed sleep apnea survey data using SPSS, Excel and Tableau, and produced a report.</p><p class="demo-note">No survey records, clinical findings or results are included.</p></div></details>
+<details class="archive-card"><summary><span><strong>In-House Service Trainings</strong><small>Training</small></span></summary><div><p>Six workshops for new service engineers in 2019–2021, with eight engineers trained.</p><p class="demo-note">No training materials or participants are shown.</p></div></details>
+<details class="archive-card"><summary><span><strong>Videos Creation</strong><small>Media creation</small></span></summary><div><p>In 2020, I led the creation of 15 remote-assistance videos with a colleague.</p><p class="demo-note">No video from this project is presented here.</p></div></details>
+<details class="archive-card"><summary><span><strong>Data Analytics for Cellular Communication (3G &amp; 4G)</strong><small>Telecommunications analytics</small></span></summary><div><p>A literature survey suggesting a data analytics solution for troubleshooting 3G and 4G mobile networks.</p><p class="demo-note">The work proposed a solution; it was not a production deployment.</p></div></details>
+<details class="archive-card"><summary><span><strong>Automated data parsing, diagnosis and troubleshooting tool</strong><small>Automation</small></span></summary><div><p>The stated objectives were to automate data parsing and support diagnosis and troubleshooting.</p><p class="demo-note">These are intended capabilities, not verified outcomes.</p></div></details>
+</div><p class="more-link"><a class="textlink" href="https://www.linkedin.com/in/jazibrasheed-thedatavizard/">View my public LinkedIn profile</a></p>
+</div>
 </section>
 <section id="articles" class="block wrap" aria-labelledby="articles-title">
 <div class="heading"><h2 id="articles-title">Visual Articles</h2></div>

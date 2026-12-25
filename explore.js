@@ -147,7 +147,7 @@
     g.beginPath();g.arc(px,py,4.2,0,PI*2);g.fillStyle='#ffdb83';g.fill();g.strokeStyle='#132f33';g.lineWidth=2;g.stroke();
   }
   function stop(){
-    spin=false;last=null;cancelAnimationFrame(raf);rotate.dataset.active='false';rotate.textContent='Rotate';
+    spin=false;last=null;cancelAnimationFrame(raf);rotate.dataset.active='false';rotate.textContent=motion.matches?'Rotate 30°':'Rotate';
   }
   function setAngle(v){
     angle=(v%360+360)%360;turn.value=round(angle)%360;turn.setAttribute('aria-valuetext',turn.value+' degrees');render();
@@ -206,10 +206,12 @@
   canvas.onlostpointercapture=canvas.onpointercancel=()=>drag=null;
   rotate.onclick=()=>{
     if(spin)return stop();
+    if(motion.matches){setAngle(angle+30);return}
     spin=true;rotate.dataset.active='true';rotate.textContent='Pause';raf=requestAnimationFrame(tick);
   };
   top.onclick=()=>{stop();setTop(!overhead)};
   el('reset').onclick=()=>{stop();setTop(false);select(peak)};
+  el('peak').onclick=()=>{stop();select(peak)};
   turn.oninput=()=>{stop();setAngle(+turn.value)};
   slider.oninput=()=>{stop();select(+slider.value-1)};
   function table(){
@@ -232,10 +234,10 @@
     }
     t.append(body);el('data').append(t);
   }
-  table();select(peak);setTop(false);
+  table();select(peak);setTop(false);stop();
   el('details').ontoggle=()=>{if(el('details').open)stop()};
   new ResizeObserver(render).observe(canvas);
   if('IntersectionObserver' in window)new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)stop()}).observe(canvas);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-  motion.addEventListener('change',e=>{if(e.matches)stop()});
+  motion.addEventListener('change',()=>stop());
 })();

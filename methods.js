@@ -1,0 +1,197 @@
+// Portable, fictional report documentation. No network calls or private sources.
+// The report renderers populate reportFacts from the same data used by their charts.
+(() => {
+  'use strict';
+  const node=(tag, cls='', text='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;return el};
+  const docs={
+    mosaic:{
+      grain:'One invented count pair per day and pattern, 42 pairs before filtering.',
+      includes:'The selected days and patterns; each generated tile counts once.',
+      excludes:'Dates outside the selection, other patterns and any real tiles.',
+      steps:[
+        ['Choose the scope','Select a pattern and a date window. Daily pairs are added across patterns when All patterns is selected.','Daily counts'],
+        ['Count tiles','Add the generated counts across the selected daily rows. The total is the denominator for the alignment rate.','Generated = sum of daily generated'],
+        ['Separate outcomes','Add aligned counts. Subtract them from generated counts to obtain the remaining tiles.','Off pattern = generated − aligned'],
+        ['Calculate rates','Divide the aligned sum by the generated sum. Compare the result with the fictional 80% target.','Rate = aligned ÷ generated × 100']
+      ],
+      flow:['Embedded count pairs','Filter days and patterns','Sum counts; divide','KPI, trend and daily table'],
+      limits:['The 80% threshold is invented, not a benchmark.','The gauge is weighted by tiles, not an average of daily percentages.','Target attainment uses unrounded rates. Displayed percentages are rounded to one decimal.','The small tile trends have independent zero-based scales; counts do not explain why alignment failed.']
+    },
+    puzzle:{
+      grain:'One cumulative count per introduction and stage. No individual attempt records.',
+      includes:'All starts in both invented groups, each counted once at every stage reached.',
+      excludes:'Repeated or out-of-order stages. No real participants or individual records.',
+      steps:[
+        ['Count starts','The two groups have different starting totals; retain each denominator.','Starts = first stage count'],
+        ['Follow progress','Read cumulative counts in the same ordered stages. Subtract the next count to estimate step loss.','Loss = current reached − next reached'],
+        ['Count finishes','Take the last count for each group. Finishes cannot exceed starts.','Finished = final stage count'],
+        ['Compare rates','Divide each finish count by its own starts, then subtract solo from guided.','Gap = guided rate − solo rate']
+      ],
+      flow:['Embedded stage counts','Validate cumulative order','Calculate loss and share','Paired bars and table'],
+      limits:['Switching plot measure changes the bars only; both groups remain included.','Unpaired groups do not establish causation.','The next-step suggestion is based on absolute loss in the lower-finishing group, not a statistical test.','The final stage has no subsequent loss.']
+    },
+    queue:{
+      grain:'One invented arrival count per cycle, with the same sequence used in both scenarios.',
+      includes:'All eight cycles, the opening queue, all arrivals, and the selected capacity.',
+      excludes:'Intracycle timing, variable rendering cost and real workload records.',
+      steps:[
+        ['Start the simulation','Begin with 12 frames waiting. Each later cycle starts with the previous closing balance.','Opening = prior closing (first = 12)'],
+        ['Add arrivals','Each fictional batch arrives at the start of its cycle.','Available = opening + arrivals'],
+        ['Apply capacity','Render at most the selected capacity, or all available frames if fewer remain.','Rendered = min(capacity, available)'],
+        ['Carry the balance','Subtract rendered frames. Repeat across all cycles; compare the final balance with baseline.','Closing = available − rendered']
+      ],
+      flow:['Embedded batch counts','Simulate both capacities','Compare closing balances','Trend and cycle table'],
+      limits:['All frames take equal effort; unused capacity does not carry over.','The 24-frame baseline and selected increases are invented.','The minimum clearing capacity is the first whole-number setting that ends at zero; it can fall between picker options.','The model does not predict an actual deadline or timing inside a cycle.']
+    },
+    'palette-study':{
+      grain:'One count per fictional sketch and color category.',
+      includes:'Both sketches in full, with three mutually exclusive color categories.',
+      excludes:'Color contrast, personal preferences, and any actual design inventory.',
+      steps:[
+        ['Count swatches','Both sketches contain an equal number of invented swatches.','Denominator = sum of all color counts'],
+        ['Group colors','Each swatch belongs to a single category. Compare counts within the same color.','Count = swatches in category'],
+        ['Normalize shares','Divide each category count by its sketch total to compare compositions.','Share = count ÷ sketch total × 100'],
+        ['Compare the balance','Subtract each A share from B; compare the range within each sketch.','Spread = largest share − smallest share']
+      ],
+      flow:['Embedded category counts','Check sketch totals','Compute share and spread','Paired comparisons'],
+      limits:['No filters; both sketches are always shown.','A smaller share spread is one definition of evenness.','The label colors do not measure visual contrast.','The example does not indicate which palette is preferable.']
+    },
+    reportList:{
+      grain:'One simulated unitless intensity per sensor and time step in a fixed animation frame.',
+      includes:'All 13 synthetic sensors and 24 time steps at frame 0.',
+      excludes:'Other animation frames, real sensors, or duration measurements.',
+      steps:[
+        ['Generate the field','The fictional wave model combines a sine wave with four smooth peaks.','Intensity = rounded model value, capped at 100'],
+        ['Freeze the snapshot','Use frame 0 for the static comparison; playback and rotation affect the explorer only.','Frame = 0'],
+        ['Find sensor maxima','For each sensor, take the highest of 24 readings. The first step wins ties.','Peak = max of readings 1–24'],
+        ['Compare the extremes','Rank sensor peaks and subtract the lowest peak from the highest.','Spread = highest peak − lowest peak']
+      ],
+      flow:['Deterministic wave model','Freeze frame 0','Compute per-sensor peaks','Ranked bars and data'],
+      limits:['Peak intensity is unitless, on a 0–100 scale.','Peaks at distinct sensors may occur at different steps.','A high peak does not imply a sustained signal.','The explorer is independently interactive; its current frame does not filter this snapshot.']
+    }
+  };
+  const views=[];
+  function table(cols,records,caption){
+    const wrap=node('div','method-overflow');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',caption);
+    const t=node('table','method-table');t.append(node('caption','',caption));
+    const h=node('thead'),hr=node('tr');cols.forEach(label=>{const th=node('th','',label);th.scope='col';hr.append(th)});h.append(hr);t.append(h);
+    const b=node('tbody');records.forEach(row=>{const tr=node('tr');row.forEach((x,i)=>{
+      const label=typeof x==='number'?x.toLocaleString('en-US',{maximumFractionDigits:4}):String(x);
+      const cell=node(i?'td':'th',typeof x==='number'?'numeric':'',label);
+      if(!i)cell.scope='row';
+      tr.append(cell);
+    });b.append(tr)});t.append(b);wrap.append(t);return wrap;
+  }
+  function makeSection(title){const sec=node('section','method-section');sec.append(node('h4','',title));return sec}
+  function csv(key){
+    const fact=window.reportFacts[key];
+    const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';
+    const rows=[['Illustrative report · Synthetic scenario and data'],['Selection',fact.selection],fact.columns,...fact.rows];
+    const body='\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n');
+    const url=URL.createObjectURL(new Blob([body],{type:'text/csv;charset=utf-8'}));
+    const a=node('a');a.href=url;a.download=key+'-synthetic-data.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function init(key,doc){
+    const host=document.getElementById(key),signal=key==='reportList';
+    const root=signal?host.querySelector('article'):host;
+    const over=node('div','report-panel report-overview');
+    const oldMethod=[...root.querySelectorAll(':scope > details.case-detail')].find(d=>d.querySelector('summary').textContent==='Methodology and limits');if(oldMethod)oldMethod.remove();
+    let header;
+    if(signal){
+      root.classList.add('signal-report');header=root.firstElementChild;
+      const action=header.querySelector('button');
+      const paper=root.querySelector('.paper'),body=root.querySelector('.reportBody');
+      over.append(paper,action,body);
+    }else if(key==='palette-study'){
+      header=root.firstElementChild;
+      const copy=node('div','palette-copy');['palette-text','palette-action'].forEach(id=>copy.append(document.getElementById(id)));
+      over.append(root.querySelector('figure'),copy);
+    }else{
+      header=key==='mosaic'?root.querySelector('.lab-filters'):root.querySelector('.case-head');
+      let next=header.nextElementSibling;
+      while(next){const after=next.nextElementSibling;over.append(next);next=after}
+    }
+    const nav=node('div','report-nav');nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Views for '+(root.querySelector('h3').textContent));
+    const scope=node('p','report-scope');scope.setAttribute('aria-live','polite');scope.setAttribute('aria-atomic','true');
+    const method=node('div','report-panel method-panel'),data=node('div','report-panel data-panel');
+    const panels=[over,method,data],labels=['Overview','Methodology','Data'];
+    let active=0,step=0;
+    const tabs=labels.map((label,i)=>{
+      const t=node('button','report-tab',label);t.type='button';t.id=key+'-tab-'+i;
+      t.setAttribute('role','tab');t.setAttribute('aria-controls',key+'-panel-'+i);
+      const p=panels[i];p.id=key+'-panel-'+i;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',t.id);p.tabIndex=0;
+      t.onclick=()=>select(i);
+      t.onkeydown=e=>{
+        const next=e.key==='ArrowRight'?(i+1)%3:e.key==='ArrowLeft'?(i+2)%3:e.key==='Home'?0:e.key==='End'?2:-1;
+        if(next>=0){e.preventDefault();select(next);tabs[next].focus()}
+      };
+      nav.append(t);return t;
+    });
+    function select(i){active=i;tabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));t.tabIndex=i===j?0:-1;panels[j].hidden=i!==j});if(i===1||i===2)update()}
+    root.append(nav,scope,...panels);
+    const hero=node('div','method-hero');
+    const intro=node('div');intro.append(node('h4','','How the numbers are made'),node('p','',doc.grain));
+    const facts=node('dl','method-facts');
+    const factsMap=[['Input',''],['Selection',''],['Source type','Embedded fictional values'],['Refresh','Static demonstration']];
+    const factValues=factsMap.map(([k,v])=>{const item=node('div');const dd=node('dd','',v);item.append(node('dt','',k),dd);facts.append(item);return dd});
+    hero.append(intro,facts);method.append(hero);
+    const scopeSec=makeSection('What is counted');
+    const inclusions=node('div','method-inclusions');
+    for(const [k,v] of [['Includes',doc.includes],['Excludes',doc.excludes]]){const box=node('div');box.append(node('strong','',k),node('p','',v));inclusions.append(box)}
+    scopeSec.append(inclusions);method.append(scopeSec);
+    const story=makeSection('From input to insight');
+    const board=node('div','method-story'),chapters=node('div','method-chapters'),visual=node('div','method-visual');
+    const label=node('p','method-step-kicker'),title=node('h5'),value=node('strong','method-value'),rule=node('p','method-rule');
+    const trail=node('ol','method-trail');
+    visual.append(label,title,value,rule,trail);
+    const buttons=doc.steps.map(([name,body,formula],i)=>{
+      const b=node('button','method-step');b.type='button';b.setAttribute('aria-pressed','false');
+      b.append(node('span','method-step-num',String(i+1)),node('span','method-step-name',name),node('span','method-step-copy',body),node('span','method-step-preview'));
+      b.onclick=()=>setStep(i);b.onfocus=()=>setStep(i);chapters.append(b);return b;
+    });
+    function setStep(i){step=i;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));drawStory()}
+    function drawStory(){
+      const f=window.reportFacts[key],s=f.steps[step];
+      buttons.forEach((b,i)=>b.querySelector('.method-step-preview').textContent=f.steps[i][1]+' · '+doc.steps[i][2]);
+      label.textContent='Step '+(step+1)+' of '+doc.steps.length;
+      title.textContent=s[0];value.textContent=s[1];rule.textContent=doc.steps[step][2];
+      trail.replaceChildren(...f.steps.map(([name,x],i)=>{const li=node('li',i===step?'current':'');if(i===step)li.setAttribute('aria-current','step');li.append(node('span','',name),node('b','',x));return li}));
+    }
+    board.append(chapters,visual);story.append(board);method.append(story);
+    const metricSec=makeSection('Metric definitions and worked values'),metricContent=node('div');metricSec.append(metricContent);method.append(metricSec);
+    const lineage=makeSection('Data path'),flow=node('ol','method-flow');
+    doc.flow.forEach(v=>flow.append(node('li','',v)));lineage.append(flow);method.append(lineage);
+    const limits=makeSection('Assumptions and limits'),list=node('ul','method-limits');
+    doc.limits.forEach(v=>list.append(node('li','',v)));limits.append(list);method.append(limits);
+    method.append(node('p','method-version','Portfolio methodology · Revision 2 · Synthetic demonstration'));
+    const top=node('div','method-data-top');top.append(node('h4','','Data behind this view'));
+    const dl=node('button','method-download','Download synthetic CSV');dl.type='button';dl.onclick=()=>csv(key);top.append(dl);data.append(top);
+    const datap=node('p','method-data-note','The full selection is shown here, including the precision needed to check the calculations. The CSV contains the same underlying values before display rounding.');
+    const records=node('div');data.append(datap,records);
+    function update(){
+      const f=window.reportFacts[key];
+      scope.textContent='Current view: '+f.selection;
+      factValues[0].textContent=f.source;factValues[1].textContent=f.selection;
+      if(active===1){drawStory();metricContent.replaceChildren(table(['Metric','Calculation','Current result'],f.metrics,'Metric definitions for the current selection'))}
+      if(active===2)records.replaceChildren(table(f.columns,f.rows,'Synthetic data · '+f.rows.length+' rows'));
+    }
+    // When reading the desktop story, let the visible chapter drive the companion.
+    // Direct selection is always available and mobile shows its result inline.
+    let scrollQueued=false;
+    window.addEventListener('scroll',()=>{
+      if(active!==1||innerWidth<=800||scrollQueued)return;
+      scrollQueued=true;requestAnimationFrame(()=>{
+        scrollQueued=false;
+        if(active!==1)return;
+        const box=board.getBoundingClientRect(),line=innerHeight*.43;
+        if(box.top>line||box.bottom<line)return;
+        let i=0;buttons.forEach((b,j)=>{if(b.getBoundingClientRect().top<=line)i=j});
+        if(i!==step)setStep(i);
+      });
+    },{passive:true});
+    views.push(update);
+    select(0);setStep(0);update();
+  }
+  for(const [key,doc] of Object.entries(docs))init(key,doc);
+  document.addEventListener('reportfacts',()=>views.forEach(update=>update()));
+})();

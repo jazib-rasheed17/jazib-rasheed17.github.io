@@ -36,7 +36,7 @@
   const svg=(w,h,body)=>'<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 '+w+' '+h+'">'+body+'</svg>';
   const path=(points,col,weight=2,extra='')=>'<path d="M'+points.join(' L')+'" fill="none" stroke="'+col+'" stroke-width="'+weight+'" stroke-linejoin="round" '+extra+'/>';
   const area=(points,col,opacity)=>'<polygon points="'+points.join(' ')+'" fill="'+col+'" opacity="'+opacity+'"/>';
-  const teal='var(--aqua)', iris='var(--violet)', gold='var(--amber)';
+  const teal='var(--aqua)', iris='var(--neutral)', gold='var(--amber)';
   function spark(rows,key,colour){
     const max=Math.max(...rows.map(r=>r[key]),1);
     const coords=rows.map((r,i)=>[1+110*i/(rows.length-1),34-30*r[key]/max]);
@@ -46,9 +46,10 @@
     const dial='M12 107 A95 95 0 0 1 202 107';
     const tick=r=>[107-r*Math.cos(Math.PI*target),107-r*Math.sin(Math.PI*target)];
     const ring=(color,extra='')=>'<path d="'+dial+'" pathLength="100" fill="none" stroke="'+color+'" stroke-width="16" '+extra+'/>';
-    id('arc').innerHTML=svg(214,110,ring('var(--border)')+ring(teal,'stroke-dasharray="'+rate*100+' 100"')+path([tick(82),tick(106)],gold,4));
+    id('arc').innerHTML=svg(214,110,ring('var(--border)')+ring(rate>=target?teal:gold,'stroke-dasharray="'+rate*100+' 100"')+path([tick(82),tick(106)],gold,4));
     text('percent',pct(rate));
     const delta=(rate-target)*100;
+    id('delta').classList.toggle('caution',rate<target);
     text('delta',Math.abs(delta)<1e-9?'At the 80% target':Math.abs(delta).toFixed(1)+' percentage points '+(delta>0?'above':'below')+' 80%');
   }
   let rows=[], active=0, ratio=false, expanded=false, sort='day', direction=1;
@@ -85,9 +86,9 @@
     const y=v=>bottom-(bottom-top)*v/max;
     const label=(a,b,txt,align)=>'<text x="'+a+'" y="'+b+'" text-anchor="'+align+'" fill="var(--muted)" font-family="system-ui,sans-serif" font-size="12">'+txt+'</text>';
     let body='';
-    for(let i=0;i<=4;i++){
+    for(let i of [0,4]){
       const v=max*i/4;
-      body+=path([[left,y(v)],[xmax,y(v)]],'var(--border)',1)+label(left-7,y(v)+4,ratio?i*25+'%':v,'end');
+      body+=(i===0?path([[left,y(v)],[xmax,y(v)]],'var(--border)',1):'')+label(left-7,y(v)+4,ratio?i*25+'%':v,'end');
     }
     const stride=width<370?Math.ceil((rows.length-1)/3):Math.ceil((rows.length-1)/6);
     rows.forEach((r,i)=>{
@@ -142,6 +143,19 @@
       : 'Keep the current settings and check the next batch for drift.';
     id('finding').textContent+=' '+next;
     detail();view(ratio);inspect(active);
+    const selection=id('shape').selectedOptions[0].textContent+' · '+id('week').selectedOptions[0].textContent;
+    window.reportFacts.mosaic={selection,source:rows.length+' daily aggregates · November 2142',metrics:[
+      ['Generated tiles','Sum of generated counts',fmt(totals.total)],
+      ['Aligned tiles','Sum of aligned counts',fmt(totals.match)],
+      ['Off-pattern tiles','Generated − aligned',fmt(totals.off)],
+      ['Alignment rate','Aligned ÷ generated × 100',fmt(totals.match)+' ÷ '+fmt(totals.total)+' = '+pct(totals.rate)],
+      ['Target gap','Alignment rate − 80% (percentage points)',((totals.rate-target)*100).toFixed(1)+' pp'],
+      ['Days meeting target','Count of days with rate ≥ 80%',hits+' / '+rows.length],
+      ['Peak daily rate','Maximum daily alignment rate; first day wins ties',date(peak.day)+': '+pct(peak.rate)]
+    ],steps:[['Daily rows',rows.length+' days'],['Generated',fmt(totals.total)+' tiles'],['Aligned / off pattern',fmt(totals.match)+' / '+fmt(totals.off)],['Alignment',pct(totals.rate)]],
+    columns:['Date (2142)','Generated','Aligned','Off pattern','Alignment (%)'],
+    rows:rows.map(r=>[date(r.day),r.total,r.match,r.off,100*r.rate])};
+    document.dispatchEvent(new Event('reportfacts'));
   }
   heads.forEach(b=>b.onclick=()=>{direction=sort===b.dataset.sort?-direction:1;sort=b.dataset.sort;detail()});
   id('cursor').oninput=e=>inspect(+e.target.value);
@@ -161,20 +175,29 @@
   refresh();new ResizeObserver(chart).observe(plot);
 
   // Separate short report. Every composition sums to 100 swatches.
-  for(const sample of swatches){
-    const group=make('div'),bar=make('div'),legend=make('div');
-    bar.className='mix-bar';bar.setAttribute('aria-hidden','true');legend.className='mix-list';
-    sample.counts.forEach((n,i)=>{
-      const segment=make('i');segment.style.width=n+'%';bar.append(segment);
-      legend.append(make('span',colours[i]+' '+n+'%'));
-    });
-    group.append(make('strong',sample.name),bar,legend);
-    document.getElementById('palette-bars').append(group);
-  }
   const [a,b]=swatches.map(s=>s.counts);
   const spread=values=>Math.max(...values)-Math.min(...values);
+  const palette=document.getElementById('palette-bars');
+  colours.forEach((colour,i)=>{
+    const group=make('div'),heading=make('strong',colour),change=make('span',(b[i]-a[i]>0?'+':'')+(b[i]-a[i])+' pp');
+    group.className='palette-pair';change.className='palette-change';heading.append(change);group.append(heading);
+    swatches.forEach((sample,j)=>{
+      const n=sample.counts[i],line=make('div'),track=make('span'),fill=make('i');
+      line.className='palette-line';track.className='palette-track';track.setAttribute('aria-hidden','true');
+      fill.className=j?'palette-b':'palette-a';fill.style.width=n+'%';track.append(fill);
+      line.append(make('span',sample.name),track,make('b',n+'%'));group.append(line);
+    });palette.append(group);
+  });
   document.getElementById('palette-action').textContent='For a more even mix, test Sketch '+(spread(a)>spread(b)?'B':'A')+' first. The spread is '+spread(a)+' percentage points in A and '+spread(b)+' in B. Check contrast separately before choosing a palette.';
   document.getElementById('palette-text').textContent='Teal drops by '+(a[0]-b[0])+' percentage points. Ember gains '+(b[2]-a[2])+' points and violet gains '+(b[1]-a[1])+', making violet the largest group in Sketch B.';
+  window.reportFacts['palette-study']={selection:'Both sketches · all three colors',source:'2 fictional sketches · 100 swatches each',metrics:[
+    ...colours.map((c,i)=>[c+' share change','B share − A share (percentage points)',a[i]+'% → '+b[i]+'% ('+(b[i]-a[i]>0?'+':'')+(b[i]-a[i])+' pp)']),
+    ['Spread, Sketch A','Largest share − smallest share',spread(a)+' pp'],
+    ['Spread, Sketch B','Largest share − smallest share',spread(b)+' pp']
+  ],steps:[['Sketch totals','100 + 100 swatches'],['Color counts',a.join(' / ')+' vs '+b.join(' / ')],['Color share','Each count ÷ 100'],['Compare spread',spread(a)+' vs '+spread(b)+' pp']],
+  columns:['Color','Sketch A count','Sketch A share (%)','Sketch B count','Sketch B share (%)','Change (pp)'],
+  rows:colours.map((c,i)=>[c,a[i],a[i],b[i],b[i],b[i]-a[i]])};
+
 })();
 
 // Independent fictional exercises. Counts are generated examples, not observations.
@@ -237,6 +260,14 @@
     cohorts.forEach(c=>c.reached.forEach((n,i)=>{
       table.append(tableRow([c.name,stages[i],n,percent(n/c.reached[0]),i+1<stages.length?n-c.reached[i+1]:'—']));
     }));
+    window.reportFacts.puzzle={selection:'Both introductions · '+(shares?'share of starts':'attempt count'),source:'2 groups · 4 ordered stages',metrics:[
+      ...cohorts.map((c,i)=>[c.name+' finish rate','Finished ÷ starts × 100',c.reached.at(-1)+' ÷ '+c.reached[0]+' = '+percent(rates[i])]),
+      ['Finish rate gap','Guided rate − solo rate',gap.toFixed(1)+' pp'],
+      ['Largest loss in lower-finishing group','Current stage count − next stage count',losses[k]+' attempts']
+    ],steps:[['Starts',cohorts.map(c=>c.reached[0]).join(' / ')+' attempts'],['Stage reached',cohorts.map(c=>c.reached[2]).join(' / ')+' at lock pattern'],['Finished',cohorts.map(c=>c.reached.at(-1)).join(' / ')+' attempts'],['Compare rates',percent(rates[0])+' vs '+percent(rates[1])]],
+    columns:['Introduction','Stage','Reached','Share of starts (%)','Lost to next stage'],
+    rows:cohorts.flatMap(c=>c.reached.map((n,i)=>[c.name,stages[i],n,100*n/c.reached[0],i+1<stages.length?n-c.reached[i+1]:'']))};
+    document.dispatchEvent(new Event('reportfacts'));
   }
   byId('funnel-unit').onchange=puzzle;
   puzzle();
@@ -257,23 +288,29 @@
   const baseline=simulate(0);
   let minimum=0;
   while(simulate(minimum).at(-1).end>0)minimum++;
-  const plot=byId('queue-chart');
+  const plot=byId('queue-chart'),cursor=byId('queue-cursor');
+  function inspectQueue(current,extra){
+    const i=+cursor.value-1,r=current[i];
+    const info='Cycle '+r.cycle+' · Selected '+r.end+' waiting · Baseline '+baseline[i].end+' waiting';
+    write('queue-inspection',info);cursor.setAttribute('aria-valuetext',info);
+  }
   function renderChart(){
     const extra=Number(byId('queue-extra').value);
     const current=simulate(extra);
     const w=plot.clientWidth,h=plot.clientHeight;
     if(!w||!h)return;
+    inspectQueue(current,extra);
     const high=Math.max(10,Math.ceil(Math.max(...baseline.map(r=>r.end))/10)*10);
     const x=i=>32+(w-49)*i/(arrivals.length-1);
     const y=n=>h-29-(h-48)*n/high;
     const label=(xx,yy,str,anchor='middle')=>'<text x="'+xx+'" y="'+yy+'" text-anchor="'+anchor+'" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">'+str+'</text>';
     let markup='';
-    for(let n=0;n<=high;n+=10){
-      markup+='<path d="M32 '+y(n)+'H'+(w-17)+'" stroke="#d4e1e3"/>'+label(24,y(n)+4,n,'end');
+    for(let n of [0,high]){
+      markup+=(n===0?'<path d="M32 '+y(n)+'H'+(w-17)+'" stroke="#d4e1e3"/>':'')+label(24,y(n)+4,n,'end');
     }
     current.forEach((r,i)=>{markup+=label(x(i),h-7,r.cycle)});
     function draw(rows,secondary){
-      const colour=secondary?'#67559a':'#00695e';
+      const colour=secondary?'#64748b':'#00695e';
       const path=rows.map((r,i)=>x(i)+','+y(r.end)).join(' ');
       markup+='<polyline points="'+path+'" stroke="'+colour+'" stroke-width="2.7" fill="none" stroke-linejoin="round" '+(secondary?'stroke-dasharray="6 4"':'')+'/>';
       rows.forEach((r,i)=>{
@@ -282,6 +319,9 @@
     }
     if(extra)draw(baseline,true);
     draw(current,false);
+    const selected=+cursor.value-1;
+    markup+='<path d="M'+x(selected)+' 15 V'+y(0)+'" stroke="#64748b" stroke-dasharray="3 4" fill="none"/>'
+      +'<circle cx="'+x(selected)+'" cy="'+y(current[selected].end)+'" r="6" fill="#00695e" stroke="white" stroke-width="2"/>';
     plot.innerHTML='<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'" width="100%" height="100%">'+markup+'</svg>';
   }
   function queue(){
@@ -302,8 +342,20 @@
     plot.setAttribute('aria-label','Closing frames by cycle. '+caption+' Exact counts are in the calculation table.');
     byId('queue-table').replaceChildren(...current.map((r,i)=>tableRow([r.cycle,r.open,r.incoming,r.rendered,r.end,baseline[i].end])));
     renderChart();
+    window.reportFacts.queue={selection:'All eight cycles · '+(base+extra)+' frames/cycle selected · '+base+' baseline',source:'8 invented arrival batches',metrics:[
+      ['Selected capacity','24 + selected increase',String(base+extra)+' frames/cycle'],
+      ['Final waiting frames','Opening + arrivals − rendered at cycle 8',String(final)+' frames'],
+      ['Baseline final waiting frames','Same recurrence at 24 frames/cycle',String(start)+' frames'],
+      ['Final queue reduction','Baseline closing − selected closing',String(diff)+' frames'],
+      ['Peak closing queue','Maximum selected closing count; earliest tie',max.end+' frames · cycle '+max.cycle],
+      ['Minimum clearing capacity','First whole capacity yielding zero at cycle 8',(base+minimum)+' frames/cycle']
+    ],steps:[['Opening queue',initial+' frames'],['New arrivals',arrivals.reduce((a,b)=>a+b,0)+' frames'],['Rendered',current.reduce((sum,r)=>sum+r.rendered,0)+' frames'],['Final queue',final+' frames']],
+    columns:['Cycle','Opening','Arrivals','Rendered','Closing','Baseline closing'],
+    rows:current.map((r,i)=>[r.cycle,r.open,r.incoming,r.rendered,r.end,baseline[i].end])};
+    document.dispatchEvent(new Event('reportfacts'));
   }
-  byId('queue-extra').onchange=queue;
+  byId('queue-extra').onchange=queue;cursor.oninput=renderChart;
+  plot.onpointerdown=e=>{const r=plot.getBoundingClientRect();cursor.value=Math.max(1,Math.min(8,1+Math.round(7*(e.clientX-r.left-32)/(r.width-49))));renderChart()};
   queue();
   new ResizeObserver(renderChart).observe(plot);
 })();

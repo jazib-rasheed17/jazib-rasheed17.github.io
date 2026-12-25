@@ -79,7 +79,7 @@
 <div class="heading"><h2>Reports</h2></div>
 <p class="report-intro">These examples show how I approach reporting questions, from defining a metric to deciding what to test next. Every scenario and dataset here is fictional. The original public projects are in <a class="textlink" href="#work">Selected work</a>.</p>
 <div class="report-index" role="group" aria-label="Jump to a report">
-<a href="#mosaic">Mosaic alignment</a><a href="#puzzle">Puzzle completion</a><a href="#queue">Render queue</a><a href="#palette-study">Colour mix</a><a href="#reportList">Signal peaks</a></div>
+<a href="#mosaic">Mosaic alignment</a><a href="#puzzle">Puzzle completion</a><a href="#queue">Render queue</a><a href="#palette-study">Color mix</a><a href="#reportList">Signal peaks</a></div>
 <article id="mosaic" class="lab-report" aria-labelledby="mosaic-title">
   <div class="lab-top">
     <div><p class="lab-note">Illustrative report · Synthetic scenario and data</p>
@@ -183,6 +183,7 @@
       <div id="queue-legend"><span>Baseline</span><span>Selected capacity</span></div>
       <div id="queue-chart" role="img"></div>
       <p class="case-caption" id="queue-caption"></p>
+      <label class="queue-inspector"><span id="queue-inspection"></span><input id="queue-cursor" type="range" min="1" max="8" value="8" aria-label="Inspect cycle on chart"></label>
     </figure>
     <div class="case-aside">
       <p class="case-tag">Frames still waiting</p>
@@ -205,12 +206,12 @@
 </article>
 <article id="palette-study" aria-labelledby="palette-title">
   <div><p class="lab-note">Illustrative report · Synthetic scenario and data</p>
-  <h3 id="palette-title">A shift in colour</h3>
+  <h3 id="palette-title">A shift in color</h3>
   <p>Two imaginary palettes each contain 100 swatches. How much does the mix change between sketches?</p>
   <p id="palette-text"></p><p id="palette-action"></p></div>
-  <figure><figcaption>Share of swatches by colour</figcaption>
+  <figure><figcaption>Share of swatches by color</figcaption>
   <div id="palette-bars"></div>
-  <p>Each bar spans 0–100%. The sketches use the same scale.</p></figure>
+  <p>Each bar starts at zero and uses the same 0–100% scale. Labels show exact shares and changes.</p></figure>
   <details class="case-detail"><summary>Methodology and limits</summary>
     <p>Each invented sketch uses 100 equally weighted swatches in three mutually exclusive colours. Both sketches are shown in full with no filters. Colour share = swatches of that colour ÷ total swatches × 100. Change = B share − A share in percentage points. Spread = largest share − smallest share. A narrower spread indicates a more even mix. These counts cannot predict contrast, readability or preference.</p>
   </details>
@@ -257,4 +258,4 @@
 </main>
 <footer><div class="wrap"><span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Jazib Rasheed</span><a href="https://www.linkedin.com/in/jazibrasheed-thedatavizard/">Connect on LinkedIn</a><a href="#main">Back to top</a></div></footer>
 <dialog id="viewer" aria-labelledby="mediaTitle"><div class="heading"><h3 id="mediaTitle"></h3><button id="close" autofocus>Close</button></div><div id="stage"></div><p id="mCaption"></p></dialog>
-<script src="content.js"></script><script src="script.js"></script><script src="reports.js"></script><script src="explore.js"></script></body></html>
+<script src="content.js"></script><script src="script.js"></script><script src="reports.js"></script><script src="explore.js"></script><script src="methods.js"></script></body></html>

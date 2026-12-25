@@ -1,4 +1,5 @@
 'use strict';
+window.reportFacts={};
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
 const make=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 function group(key,fn){const btns=all('[data-'+key+']');btns.forEach(b=>b.onclick=()=>{btns.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));fn(b.dataset[key])})}
@@ -133,18 +134,26 @@ function paint(canvas){
 }
 for(const id of ['engagement','brooklyn']){const canvas=$('#'+id);canvas.dataset.study=id;resize.observe(canvas)}
 function makeReport(r,index){
- const box=make('article','report'),copy=make('div'),action=make(r.sample?'button':'a','textlink',r.sample?'Findings and methodology':'Open report');
+ const box=make('article','report'),copy=make('div'),action=make(r.sample?'button':'a','textlink',r.sample?'Show findings':'Open report');
  copy.append(make('div','badge',r.label),make('h3','',r.title),make('p','',r.description),action);box.append(copy);
  if(!r.sample){action.href=r.href;action.setAttribute('aria-label','Open report — '+r.title);if(r.image){const img=make('img');img.alt=r.alt||'';img.src=r.image;img.style.width='100%';box.append(img)}}
  else{
  const data=Array.from({length:13},(_,i)=>{const arr=profile(i,0),v=Math.max(...arr);return {name:sensorName(i),peak:v,when:arr.indexOf(v)+1}});
  const sort=data.slice().sort((a,b)=>b.peak-a.peak),best=sort[0],low=sort.at(-1);
+ window.reportFacts.reportList={selection:'Frame 0 · all 13 sensors · all 24 steps',source:'13 synthetic sensor profiles × 24 steps',metrics:[
+ ['Highest sensor peak','Maximum across individual sensor peaks',best.name+' · '+best.peak+' / 100'],
+ ['Peak step','First time step at the sensor maximum','Step '+best.when],
+ ['Lowest sensor peak','Minimum across individual sensor peaks',low.name+' · '+low.peak+' / 100'],
+ ['Peak spread','Highest sensor peak − lowest sensor peak',(best.peak-low.peak)+' points']
+ ],steps:[['Simulation grid','13 × 24 readings'],['Fixed snapshot','Frame 0'],['Per-sensor maxima',data.length+' peaks'],['Compare peaks',best.peak+' − '+low.peak+' = '+(best.peak-low.peak)]],
+ columns:['Sensor','Peak intensity (0–100)','First peak step',...Array.from({length:24},(_,i)=>'Step '+(i+1))],
+ rows:data.map((item,i)=>[item.name,item.peak,item.when,...profile(i,0)])};
  const paper=make('div','paper'),title=make('h4','','Peak intensity by sensor · 0–100');paper.append(title);
- for(const item of data){const row=make('div','bar'+(item.peak===best.peak?' best':'')),track=make('span'),bar=make('i');bar.style.width=item.peak+'%';track.append(bar);row.append(make('span','sensorName',item.name),track,make('b','',item.peak));paper.append(row)}
+ for(const item of sort){const row=make('div','bar'+(item.peak===best.peak?' best':'')),track=make('span'),bar=make('i');bar.style.width=item.peak+'%';track.append(bar);row.append(make('span','sensorName',item.name),track,make('b','',item.peak));paper.append(row)}
  const body=make('div','reportBody');body.hidden=true;body.id='report-'+index;
- body.append(make('h3','','Peak intensity reaches '+best.peak+' at '+best.name),make('h4','','What stands out'),make('p','',best.name+' reaches its highest reading at step '+best.when+'. The lowest sensor peak is '+low.peak+' at '+low.name+', a spread of '+(best.peak-low.peak)+' points. These peak values can occur at different time steps.'),make('h4','','How to read the chart'),make('p','','Each bar shows the maximum of 24 readings for one simulated sensor. The scale runs from 0 to 100. A single high reading can drive a peak, so comparing full profiles helps distinguish a brief spike from a sustained signal.'),make('h4','','What to check next'),make('p','','Inspect '+best.name+' at step '+best.when+' and compare the neighbouring readings before treating the peak as a sustained signal.'),make('h4','','Methodology and limits'),make('p','','A synthetic wave model combines a sine wave with four smooth peaks, rounds the intensity to a whole number and caps it at 100. The fixed snapshot includes all 13 simulated sensors at frame 0, with no filters. Peak = maximum of 24 readings per sensor. Peak step = first step at that maximum. Spread = highest peak − lowest peak. Playback and rotation affect the explorer only. These unitless peaks do not measure duration.'));
+ body.append(make('h3','','Peak intensity reaches '+best.peak+' at '+best.name),make('h4','','What stands out'),make('p','',best.name+' reaches its highest reading at step '+best.when+'. The lowest sensor peak is '+low.peak+' at '+low.name+', a spread of '+(best.peak-low.peak)+' points. These peak values can occur at different time steps.'),make('h4','','How to read the chart'),make('p','','Each bar shows the maximum of 24 readings for one simulated sensor. The scale runs from 0 to 100. A single high reading can drive a peak, so comparing full profiles helps distinguish a brief spike from a sustained signal.'),make('h4','','What to check next'),make('p','','Inspect '+best.name+' at step '+best.when+' and compare the neighbouring readings before treating the peak as a sustained signal.'));
  const inspect=make('button','textlink','Inspect the peak in 2D');inspect.onclick=()=>{run(false);frame=0;sensor=+best.name.slice(1)-1;step=best.when-1;$('#sensor').value=sensor;$('#step').value=step+1;if($('#details').hidden)$('#more').click();$('[data-mode="2d"]').click();$('#lab').scrollIntoView({block:'center'});$('#more').focus({preventScroll:true})};body.append(inspect);
- action.setAttribute('aria-expanded','false');action.setAttribute('aria-controls',body.id);action.onclick=()=>{body.hidden=!body.hidden;action.setAttribute('aria-expanded',String(!body.hidden));action.textContent=body.hidden?'Findings and methodology':'Close report'};box.append(paper,body)
+ action.setAttribute('aria-expanded','false');action.setAttribute('aria-controls',body.id);action.onclick=()=>{body.hidden=!body.hidden;action.setAttribute('aria-expanded',String(!body.hidden));action.textContent=body.hidden?'Show findings':'Hide findings'};box.append(paper,body)
  }
  $('#reportList').append(box)
 }

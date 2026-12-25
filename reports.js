@@ -136,6 +136,11 @@
     }).map(i=>id('shape').options[i+1].textContent);
     const summary=id('shape').value==='all'?(winners.length ? (winners.length===3?'All three patterns':winners.join(' and '))+' reached 80% or more for the window. ' : 'No pattern reached 80% for the window. '):'';
     text('finding',summary+hits+' of '+rows.length+' days met the target. The highest daily rate was '+pct(peak.rate)+' on '+date(peak.day)+' ('+peak.match+' of '+peak.total+' tiles).');
+    const worst=rows.reduce((a,b)=>a.rate<=b.rate?a:b);
+    const next=worst.rate<target
+      ? 'Review '+date(worst.day)+' first. Its '+pct(worst.rate)+' alignment was the lowest in this window. Compare edge settings with the best day before changing the rule.'
+      : 'Keep the current settings and check the next batch for drift.';
+    id('finding').textContent+=' '+next;
     detail();view(ratio);inspect(active);
   }
   heads.forEach(b=>b.onclick=()=>{direction=sort===b.dataset.sort?-direction:1;sort=b.dataset.sort;detail()});
@@ -167,5 +172,138 @@
     document.getElementById('palette-bars').append(group);
   }
   const [a,b]=swatches.map(s=>s.counts);
+  const spread=values=>Math.max(...values)-Math.min(...values);
+  document.getElementById('palette-action').textContent='For a more even mix, test Sketch '+(spread(a)>spread(b)?'B':'A')+' first. The spread is '+spread(a)+' percentage points in A and '+spread(b)+' in B. Check contrast separately before choosing a palette.';
   document.getElementById('palette-text').textContent='Teal drops by '+(a[0]-b[0])+' percentage points. Ember gains '+(b[2]-a[2])+' points and violet gains '+(b[1]-a[1])+', making violet the largest group in Sketch B.';
+})();
+
+// Independent fictional exercises. Counts are generated examples, not observations.
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const write = (id,text) => { byId(id).textContent=text };
+  const element=(name,cls='',text='')=>{
+    const node=document.createElement(name);
+    node.className=cls;
+    node.textContent=text;
+    return node;
+  };
+  const tableRow=values=>{
+    const tr=element('tr');
+    values.forEach((value,i)=>{
+      const cell=element(i===0?'th':'td','',String(value));
+      if(i===0)cell.setAttribute('scope','row');
+      tr.append(cell);
+    });
+    return tr;
+  };
+  // Each entry is a cumulative count reaching that stage, in the order below.
+  const stages=['Start','Arrange pieces','Lock pattern','Finish'];
+  const cohorts=[
+    {name:'Solo',reached:[240,204,132,108]},
+    {name:'Guided',reached:[200,184,151,126]}
+  ];
+  const percent=fraction=>(100*fraction).toFixed(1)+'%';
+  function puzzle(){
+    const shares=byId('funnel-unit').value==='share';
+    const maximum=Math.max(...cohorts.map(c=>c.reached[0]));
+    const chart=byId('funnel-chart'),table=byId('funnel-table');
+    chart.replaceChildren();table.replaceChildren();
+    const rates=cohorts.map(c=>c.reached.at(-1)/c.reached[0]);
+    const gap=100*(rates[1]-rates[0]);
+    write('funnel-gap',(gap>0?'+':'')+gap.toFixed(1)+' pp');
+    write('funnel-reading','Guided attempts finished at '+percent(rates[1])+' versus '+percent(rates[0])+' for solo attempts. The gap is measured in percentage points.');
+    const lower=cohorts[rates[0]<=rates[1]?0:1];
+    const losses=lower.reached.slice(1).map((n,i)=>lower.reached[i]-n);
+    const k=losses.indexOf(Math.max(...losses));
+    write('funnel-decision','Test an optional hint between “'+stages[k]+'” and “'+stages[k+1]+'”. This step lost '+losses[k]+' of '+lower.reached[k]+' '+lower.name.toLowerCase()+' attempts, the largest drop in that group. Randomize the hint and compare finish rates.');
+    write('funnel-label',shares?'Share of starts reaching each stage':'Attempts reaching each stage');
+    write('funnel-scale',shares?'Each group starts at 100%. The groups have different starting counts.':'Both groups use a scale of 0 to '+maximum+' attempts.');
+    stages.forEach((title,i)=>{
+      const group=element('div','funnel-stage');
+      group.append(element('strong','',title));
+      cohorts.forEach((c,j)=>{
+        const n=c.reached[i], fraction=n/c.reached[0];
+        const row=element('div','funnel-line');
+        const track=element('div','funnel-track');track.setAttribute('aria-hidden','true');
+        const fill=element('div',j?'guided':'solo');
+        fill.style.width=(100*(shares?fraction:n/maximum))+'%';
+        track.append(fill);
+        row.append(element('span','',c.name),track,element('b','',shares?percent(fraction):String(n)));
+        group.append(row);
+      });
+      chart.append(group);
+    });
+    cohorts.forEach(c=>c.reached.forEach((n,i)=>{
+      table.append(tableRow([c.name,stages[i],n,percent(n/c.reached[0]),i+1<stages.length?n-c.reached[i+1]:'—']));
+    }));
+  }
+  byId('funnel-unit').onchange=puzzle;
+  puzzle();
+
+  // Fixed arrivals at the start of each cycle, with no carry-over of unused capacity.
+  const arrivals=[19,31,44,17,35,27,20,30];
+  const initial=12,base=24;
+  function simulate(extra){
+    let open=initial;
+    return arrivals.map((incoming,i)=>{
+      const rendered=Math.min(base+extra,open+incoming);
+      const end=open+incoming-rendered;
+      const row={cycle:i+1,open,incoming,rendered,end};
+      open=end;
+      return row;
+    });
+  }
+  const baseline=simulate(0);
+  let minimum=0;
+  while(simulate(minimum).at(-1).end>0)minimum++;
+  const plot=byId('queue-chart');
+  function renderChart(){
+    const extra=Number(byId('queue-extra').value);
+    const current=simulate(extra);
+    const w=plot.clientWidth,h=plot.clientHeight;
+    if(!w||!h)return;
+    const high=Math.max(10,Math.ceil(Math.max(...baseline.map(r=>r.end))/10)*10);
+    const x=i=>32+(w-49)*i/(arrivals.length-1);
+    const y=n=>h-29-(h-48)*n/high;
+    const label=(xx,yy,str,anchor='middle')=>'<text x="'+xx+'" y="'+yy+'" text-anchor="'+anchor+'" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">'+str+'</text>';
+    let markup='';
+    for(let n=0;n<=high;n+=10){
+      markup+='<path d="M32 '+y(n)+'H'+(w-17)+'" stroke="#d4e1e3"/>'+label(24,y(n)+4,n,'end');
+    }
+    current.forEach((r,i)=>{markup+=label(x(i),h-7,r.cycle)});
+    function draw(rows,secondary){
+      const colour=secondary?'#67559a':'#00695e';
+      const path=rows.map((r,i)=>x(i)+','+y(r.end)).join(' ');
+      markup+='<polyline points="'+path+'" stroke="'+colour+'" stroke-width="2.7" fill="none" stroke-linejoin="round" '+(secondary?'stroke-dasharray="6 4"':'')+'/>';
+      rows.forEach((r,i)=>{
+        markup+=secondary?'<rect x="'+(x(i)-3.5)+'" y="'+(y(r.end)-3.5)+'" width="7" height="7" fill="'+colour+'"/>':'<circle cx="'+x(i)+'" cy="'+y(r.end)+'" r="4" fill="'+colour+'" stroke="white" stroke-width="1.5"/>';
+      });
+    }
+    if(extra)draw(baseline,true);
+    draw(current,false);
+    plot.innerHTML='<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'" width="100%" height="100%">'+markup+'</svg>';
+  }
+  function queue(){
+    const extra=Number(byId('queue-extra').value),current=simulate(extra);
+    const final=current.at(-1).end,start=baseline.at(-1).end;
+    const max=current.reduce((p,r)=>r.end>p.end?r:p);
+    const diff=start-final;
+    const peak=max.end?'The largest closing queue was '+max.end+' frames in cycle '+max.cycle+'.':'Every cycle ended with an empty queue.';
+    write('queue-end',String(final));
+    write('queue-reading','At '+(base+extra)+' frames per cycle, '+(extra?'the final queue falls by '+diff+' frames from the baseline.':'the baseline ends with '+start+' waiting.')+' '+peak);
+    write('queue-decision','Use at least '+(base+minimum)+' frames per cycle, an increase of '+minimum+'. '+(minimum?'One fewer per cycle leaves '+simulate(minimum-1).at(-1).end+' frames waiting. ':'')+(extra<minimum?'Increase capacity before the run.':extra>minimum?'Test the lower setting if only the final deadline matters.':'Confirm the arrival schedule before committing.'));
+    const caption=extra?'Cycle 8 ends with '+start+' frames at baseline and '+final+' at the selected capacity.':'Both series coincide at the baseline. One line shows both.';
+    write('queue-caption',caption);
+    write('queue-table-label','Selected capacity '+(base+extra)+' frames per cycle. Baseline '+base+'.');
+    byId('queue-legend').firstElementChild.hidden=!extra;
+    byId('queue-legend').lastElementChild.textContent=extra?'Selected · '+(base+extra)+'/cycle':'Baseline and selected · '+base+'/cycle';
+    byId('queue-legend').firstElementChild.textContent='Baseline · '+base+'/cycle';
+    plot.setAttribute('aria-label','Closing frames by cycle. '+caption+' Exact counts are in the calculation table.');
+    byId('queue-table').replaceChildren(...current.map((r,i)=>tableRow([r.cycle,r.open,r.incoming,r.rendered,r.end,baseline[i].end])));
+    renderChart();
+  }
+  byId('queue-extra').onchange=queue;
+  queue();
+  new ResizeObserver(renderChart).observe(plot);
 })();

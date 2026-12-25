@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jazib Rasheed • AI-first Analytics Engineer</title>
+<meta name="description" content="Explore Jazib Rasheed’s public dashboards, interactive charts, analytics engineering projects and illustrative reports.">
+<meta name="theme-color" content="#fafbf8">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav">
+<a class="brand" href="#main"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Jazib Rasheed</a>
+<button id="menu" aria-controls="navigation" aria-expanded="false">Menu</button>
+<nav aria-label="Main" id="navigation"><a href="#work">Work</a><a href="#reports">Reports</a><a href="#gallery">Gallery</a><a href="#about">About</a><a href="#skills">Skills</a></nav>
+<a class="linkedin" href="https://www.linkedin.com/in/jazibrasheed-thedatavizard/"><b aria-hidden="true">in</b> LinkedIn</a>
+</div></header>
+<main id="main">
+<div class="wash">
+<section class="hero wrap" aria-labelledby="title">
+<div class="intro">
+<p class="kicker hello">Hi, I’m Jazib Rasheed</p>
+<h1 id="title"><em>AI-first</em> <br>Analytics<br>Engineer<span>.</span></h1>
+<p class="bio">I automate workflows with AI, build data models with SQL and dbt, and design interactive charts and reports.</p>
+<div class="actions"><a class="button" href="#work">Explore my work</a><a class="textlink" href="#about">About me</a></div>
+</div>
+<figure id="lab" aria-labelledby="chartTitle">
+<div class="plot"><canvas id="surface" role="img" aria-label="3D surface of synthetic signal intensity by sensor and time step. Drag horizontally to rotate. Chart controls and values follow."></canvas>
+<div class="callout" id="point" aria-hidden="true"></div></div>
+<figcaption><div class="caption"><b id="chartTitle">Signal landscape</b><span>Synthetic data</span></div>
+<div class="tools"><button id="play" class="round" aria-label="Play motion" title="Play motion"><i class="play"></i></button>
+<input id="time" type="range" min="0" max="299" value="0" aria-label="Animation frame">
+<button id="more" class="round" aria-label="Expand chart controls and data" aria-expanded="false" aria-controls="details" title="Chart controls and data"><i class="expand"></i></button></div>
+</figcaption>
+<div id="details" hidden>
+<p>Each ridge represents a simulated sensor. Height shows signal intensity from 0 to 100 across 24 time steps. Drag the chart to rotate it or use the controls below.</p>
+<div class="settings"><label>Rotation<input type="range" id="angle" min="10" max="78" value="34"></label>
+<label>Sensor<select id="sensor"></select></label><label>Time step<input id="step" type="range" min="1" max="24" value="15"></label></div>
+<p id="readout" aria-atomic="true"></p><div class="switch"><button data-mode="3d" aria-pressed="true">3D surface</button><button data-mode="2d" aria-pressed="false">2D profile</button></div>
+<details id="values"><summary>View values for this sensor</summary><p>Opening the values pauses the animation.</p><div id="numbers"></div></details>
+</div></figure>
+</section></div>
+<section id="work" class="wrap block">
+<div class="heading"><h2>Selected work</h2><div class="switch" aria-label="Project category" role="group"><button aria-pressed="true" data-group="public">Public projects</button><button aria-pressed="false" data-group="concepts">Engineering concepts</button></div></div>
+<div id="public" class="pair">
+<article><a class="project" href="https://public.tableau.com/app/profile/thedatavizard/viz/MypersonalLinkedINEngagementandImpressionsStory/MyLinkedInGrowth#1">
+<div class="cover blue"><canvas id="engagement" aria-hidden="true"></canvas><span class="in" aria-hidden="true">in</span><small>Cover illustration</small></div>
+<p class="kicker">Tableau Public</p><h3>My personal LinkedIn Engagement and Impressions Story</h3>
+<p>I built this Tableau story to follow my LinkedIn growth and explore how engagement and impressions changed over time.</p>
+<span class="textlink">Explore on Tableau Public</span></a></article>
+<article><a class="project" href="https://jazibrasheed.wixsite.com/thedatavizard/projects">
+<div class="cover noise"><canvas id="brooklyn" aria-hidden="true"></canvas><small>Cover illustration</small></div>
+<p class="kicker">Interactive dashboard</p><h3>Noise Complaints</h3><p>For this Brooklyn, New York dashboard, I combined sparklines and slope charts so readers can follow trends and compare changes in noise complaints.</p>
+<span class="textlink">View the dashboard on Wix</span></a></article>
+</div>
+<div id="concepts" hidden>
+<p class="deck">Illustrative approaches to common analytics problems. These examples use generic roles and workflows.</p>
+<details open><summary>Medallion data modeling</summary><p>How can a team reuse transformations across reports? I separate the work into three layers and check the inputs and outputs at each boundary.</p>
+<div class="switch" role="group" aria-label="Model layers"><button data-layer="0" aria-pressed="true">Staging</button><button data-layer="1" aria-pressed="false">Intermediate</button><button data-layer="2" aria-pressed="false">Marts</button></div><p class="answer" id="layer" aria-live="polite">Standardize source fields and data types. Keep the source identifiers so a record can be traced back.</p></details>
+<details><summary>Row-level security in ClickHouse</summary><p>Define what each role can read, apply row policies in the database, and test both allowed and excluded records. Switch roles to see how the scope changes in this simulation.</p>
+<div class="switch" role="group" aria-label="Illustrative role"><button data-role="Regional" aria-pressed="true">Regional</button><button data-role="Global" aria-pressed="false">Global</button></div>
+<p class="answer" id="role" aria-live="polite">Regional role · North visible · South hidden</p></details>
+<details><summary>Metabase cleanup</summary><p>Make it easier to find the right dashboard. Inventory collections, check which questions feed each dashboard, review possible duplicates with their owners, and verify dependencies before archiving anything.</p></details>
+<details><summary>AI-assisted reporting</summary><p>Use Claude to draft a report outline from approved metric definitions. Run the calculations in SQL, reconcile totals with the underlying models, then review the wording against the results before sharing.</p></details>
+</div>
+</section>
+<section id="reports" class="block wrap">
+<div class="heading"><h2>Reports</h2></div>
+<div id="reportList"></div>
+</section>
+<section id="gallery" class="block wrap">
+<div class="heading"><h2>Visual gallery</h2></div><div class="gallery" id="media"></div>
+</section>
+<section id="about" class="wrap block about">
+<div><h2>About me</h2><p class="lead">I’m Jazib, an analytics engineer who likes to work on both sides of a chart.</p>
+<p>Behind the chart, I use SQL, dbt and ClickHouse to build and test the models that define what a reader sees. On the page, I choose the visual that makes a comparison easy to follow, from a sparkline in a report to an interactive 3D surface.</p>
+<p>I use Claude to explore questions, draft documentation and automate repetitive work. I check the calculations and review the story before sharing it.</p>
+<div class="actions"><a class="textlink" href="https://jazibrasheed.wixsite.com/thedatavizard/">Visit my Wix portfolio</a></div></div>
+<div id="skills"><h2>Skills</h2><dl>
+<dt>AI & workflow automation</dt><dd>Claude, workflow design, validation</dd>
+<dt>Data & analytics engineering</dt><dd>SQL, dbt, ClickHouse, data modeling</dd>
+<dt>Visualization & reporting</dt><dd>Metabase, Tableau, Power BI, 3D and motion charts</dd>
+</dl><div class="cert"><i aria-hidden="true">✓</i> ClickHouse certified</div></div>
+</section>
+</main>
+<footer><div class="wrap"><span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Jazib Rasheed</span><a href="https://www.linkedin.com/in/jazibrasheed-thedatavizard/">Connect on LinkedIn</a><a href="#main">Back to top</a></div></footer>
+<dialog id="viewer" aria-labelledby="mediaTitle"><div class="heading"><h3 id="mediaTitle"></h3><button id="close" autofocus>Close</button></div><div id="stage"></div><p id="mCaption"></p></dialog>
+<script src="content.js"></script><script src="script.js"></script></body></html>

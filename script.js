@@ -1,0 +1,179 @@
+'use strict';
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+const make=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
+function group(key,fn){const btns=all('[data-'+key+']');btns.forEach(b=>b.onclick=()=>{btns.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));fn(b.dataset[key])})}
+group('group',key=>{for(const k of ['public','concepts'])$('#'+k).hidden=key!==k});
+group('layer',i=>$('#layer').textContent=['Standardize source fields and data types. Keep the source identifiers so a record can be traced back.','Join related records and define reusable rules once. Test the expected grain before aggregating.','Shape a model around a reporting question and reconcile its totals with the upstream data.'][i]);
+group('role',r=>$('#role').textContent=r+' role · North visible · South '+(r==='Regional'?'hidden':'visible'));
+const menu=$('#menu'),nav=$('nav');
+function menuOpen(v){nav.classList.toggle('open',v);menu.setAttribute('aria-expanded',String(v));menu.textContent=v?'Close':'Menu'}
+menu.onclick=()=>menuOpen(!nav.classList.contains('open'));nav.onclick=()=>menuOpen(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){menuOpen(false);menu.focus()}});
+const TAU=Math.PI*2, {sin,cos,exp,round}=Math;
+function value(x,y,frame){
+ const t=frame*TAU/300, u=x/23,v=y/12;
+ const peak=(a,b,w,d)=>exp(-(((u-a)/w)**2+((v-b)/d)**2));
+ return Math.min(100,round(5+4*(1+sin(u*12+v*8+t))+
+  70*peak(.59+.085*sin(t)+.07*sin(5*v-2),.59+.12*sin(t),.145,.34)+
+  39*peak(.22+.045*cos(t),.38+.18*sin(t),.135,.27)+
+  35*peak(.81,.2+.09*cos(t),.125,.26)+
+  17*peak(.28,.91,.16,.16)));
+}
+const sensorName=i=>'S'+String(i+1).padStart(2,'0');
+function setup(c){
+ const rect=c.getBoundingClientRect(),w=rect.width,h=rect.height,d=Math.min(2,window.devicePixelRatio||1);
+ if(w<1||h<1)return null;
+ if(c.width!==round(w*d)||c.height!==round(h*d)){c.width=round(w*d);c.height=round(h*d)}
+ const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round';return {g,w,h};
+}
+function line(g,pts,stroke,width=1,fill){
+ g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}
+}
+function dot(g,[x,y],r,color){g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=color;g.fill()}
+function label(g,text,[x,y],align='left',size=11,color='#45665f'){g.fillStyle=color;g.textAlign=align;g.font=size+'px ui-monospace,monospace';g.fillText(text,x,y)}
+let frame=0, angle=34, sensor=7, step=14, mode='3d', playing=false, raf=0,last=0;
+const c=$('#surface'), point=$('#point'),time=$('#time'),play=$('#play'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+function profile(s,f){return Array.from({length:24},(_,x)=>value(x,s,f))}
+function smooth(arr,x){
+ let i=Math.floor(x),a=x-i;const p=j=>arr[Math.min(23,Math.max(0,i+j))];
+ return p(0)+.5*a*(p(1)-p(-1)+a*(2*p(-1)-5*p(0)+4*p(1)-p(2)+a*(3*p(0)-p(-1)-3*p(1)+p(2))));
+}
+function landscape(ctx,f,deg,hero){
+ const {g,w,h}=ctx,theta=deg*Math.PI/180;
+ const ww=hero?Math.min(w*.87,w-68):w*.94, L=ww/(cos(theta)+.69*sin(theta)),depth=L*.69;
+ const tilt=h*.37/(L*sin(theta)+depth*cos(theta)),zscale=h*(hero ? .46 : .49)/100;
+ const P=(x,y,z=0)=>[w*.5+L*(x/23-.5)*cos(theta)+depth*(y/12-.5)*sin(theta),h*.682+tilt*(L*(x/23-.5)*sin(theta)-depth*(y/12-.5)*cos(theta))-z*zscale];
+ const fine=w<475?11:12;
+ if(hero){
+ for(let i=0;i<=24;i+=3)line(g,[P(i,-1.2),P(i,13.5)],'#bfd6ce',.8);
+ for(let i=0;i<=12;i+=2)line(g,[P(-1,i),P(24,i)],'#bfd6ce',.8);
+ for(let i=0;i<=12;i+=3){const [a,b]=P(23,i);label(g,sensorName(i),[a+8,b+6],'left',fine)}
+ for(const x of [0,5,11,17,23]){let [a,b]=P(x,0);label(g,String(x+1),[a-6,b+19],'center',fine)}
+ const [ax,ay]=P(0,0);g.setLineDash([3,4]);
+ for(const v of [0,25,50,75,100]){const p=P(0,0,v);line(g,[p,P(0,12,v)],'#b9d4cc',.85);label(g,v,[ax-9,p[1]+4],'right',fine)}
+ line(g,[P(0,0),P(0,0,100)],'#89aaa4');g.setLineDash([]);
+ }
+ const rows=Array.from({length:13},(_,s)=>profile(s,f));
+ let prev;
+ for(let j=36;j>=0;j--){
+  const y=j/3,k=Math.floor(y),a=y-k,pts=[];
+  for(let i=0;i<=138;i++){let x=i/6;const z=smooth(rows[k],x)*(1-a)+smooth(rows[Math.min(12,k+1)],x)*a;pts.push(P(x,y,z))}
+  const grad=g.createLinearGradient(0,h*.18,0,h*.88);
+  grad.addColorStop(0,'#8af0c4');grad.addColorStop(.28,'#3ec5a4');grad.addColorStop(.61,'#058c7f');grad.addColorStop(1,'#003e44');
+  const path=[...pts,P(23,y),P(0,y)];
+  line(g,path,null,0,grad);
+  if(prev){g.beginPath();for(let i=0;i<=138;i+=3){g.moveTo(...prev[i]);g.lineTo(...pts[i])}g.strokeStyle='#b5f9dd66';g.lineWidth=.7;g.stroke()}
+  line(g,pts,j%3===0?'#c1fbe4':'#87e9ceaa',j%3===0?1.25:.72);
+  line(g,[pts.at(-1),P(23,y)],'#07595766',.7);
+  prev=pts;
+ }
+ if(hero){const row=rows[sensor],selected=Array.from({length:139},(_,i)=>P(i/6,sensor,smooth(row,i/6)));
+ line(g,selected,'#003c3a66',3);line(g,selected,'#ecffac',1.8);return P(step,sensor,row[step])}
+}
+function flat({g,w,h},s,f){
+ const pos=(x,z)=>[w*.09+x/23*w*.83,h*.84-z/100*h*.62];
+ for(let v=0;v<=100;v+=25){line(g,[pos(0,v),pos(23,v)],'#b6d6cf');label(g,v,[w*.07,pos(0,v)[1]+3],'right')}
+ const p=profile(s,f).map((v,i)=>pos(i,v));line(g,[pos(0,0),...p,pos(23,0)],null,0,'#60cdad33');line(g,p,'#007265',2.5);
+ p.forEach((q,i)=>{dot(g,q,2.5,'#007265');if(i%4===0||i===23)label(g,i+1,[q[0],h*.91],'center')});return p[step]
+}
+function draw(){
+ const ctx=setup(c);if(!ctx)return;const {g,w,h}=ctx;
+ const p=mode==='3d'?landscape(ctx,frame,angle,true):flat(ctx,sensor,frame),v=value(step,sensor,frame);
+ dot(g,p,8,'#113b37');dot(g,p,5.5,'#fff');dot(g,p,4,'#f29b32');
+ point.innerHTML=sensorName(sensor)+' · T'+(step+1)+' <b>'+v+'</b>';const lim=point.offsetWidth/2+1;
+ const px=Math.min(w-lim,Math.max(lim,p[0]));point.style.left=px+'px';point.style.top=Math.max(w<480?60:82,p[1])+'px';
+ point.style.setProperty('--offset',(p[0]-px)+'px');
+ time.value=frame;time.setAttribute('aria-valuetext','Frame '+frame+' of 299');
+ $('#readout').textContent='Frame '+frame+' · '+sensorName(sensor)+' · Step '+(step+1)+' · Intensity '+v+' / 100';
+ if($('#values').open){$('#numbers').replaceChildren(...profile(sensor,frame).map((v,i)=>make('span','', 'T'+(i+1)+' = '+v)))}
+}
+function tick(t){if(!playing)return;if(t-last>=39){last=t;frame=(frame+1)%300;draw()}raf=requestAnimationFrame(tick)}
+function run(flag){playing=flag;cancelAnimationFrame(raf);if(flag){$('#values').open=false;raf=requestAnimationFrame(tick)}
+ play.firstElementChild.className=flag?'pause':'play';play.title=flag?'Pause motion':'Play motion';play.setAttribute('aria-label',play.title)}
+play.onclick=()=>run(!playing);
+time.oninput=()=>{run(false);frame=+time.value;draw()};
+$('#more').onclick=()=>{const d=$('#details');d.hidden=!d.hidden;$('#more').setAttribute('aria-expanded',String(!d.hidden));$('#more').title=d.hidden?'Expand chart controls and data':'Collapse chart controls and data';$('#more').setAttribute('aria-label',$('#more').title);if(!d.hidden)run(false);draw()};
+for(let i=0;i<13;i++)$('#sensor').add(new Option(sensorName(i),i,false,i===sensor));
+$('#angle').oninput=e=>{angle=+e.target.value;run(false);draw()};
+$('#step').oninput=e=>{step=+e.target.value-1;run(false);draw()};
+$('#sensor').onchange=e=>{sensor=+e.target.value;run(false);draw()};
+$('#values').ontoggle=()=>{if($('#values').open){run(false);draw()}};
+group('mode',v=>{mode=v;run(false);$('#angle').disabled=v==='2d';c.setAttribute('aria-label',v==='2d'?'2D line of synthetic signal intensity for the selected sensor.':'3D surface of synthetic signal intensity. Drag to rotate or use the rotation slider.');draw()});
+let drag=null;c.onpointerdown=e=>{if(mode==='3d'){run(false);drag=[e.clientX,angle];c.setPointerCapture(e.pointerId)}};
+c.onpointermove=e=>{if(drag){angle=Math.max(10,Math.min(78,round(drag[1]+(e.clientX-drag[0])*.24)));$('#angle').value=angle;draw()}};
+c.onlostpointercapture=c.onpointercancel=c.onpointerup=()=>drag=null;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)run(false)});
+reduce.addEventListener('change',e=>{if(e.matches){run(false);stopMedia()}});
+const resize=new ResizeObserver(entries=>{for(const {target} of entries)if(target===c)draw();else paint(target)});
+resize.observe(c);draw();run(!reduce.matches&&!document.hidden);
+if('IntersectionObserver' in window)new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)run(false)}).observe(c);
+function paint(canvas){
+ const ctx=setup(canvas);if(!ctx)return;
+ const {g,w,h}=ctx,kind=canvas.dataset.study;
+ if(kind==='ridge'){g.fillStyle='#d9f3e9';g.fillRect(0,0,w,h);landscape(ctx,0,40,false);return}
+ if(kind==='engagement'){
+ for(let i=0;i<14;i++)line(g,[[i*w/13,0],[i*w/13,h]],'#ffffff18');
+ for(let i=0;i<7;i++)line(g,[[0,i*h/6],[w,i*h/6]],'#ffffff18');
+ for(let j=0;j<23;j++){
+ const points=Array.from({length:180},(_,i)=>{const x=i/179;return [w*x,h*(.89-.77*x*x+.10*sin(13*x+j*.065)+.028*sin(27*x)+j*.012)]});
+ line(g,points,j===0?'#dcfcff':'#77cffe88',j===0?2.5:1);if(!j)for(const i of [78,105,135,161]){dot(g,points[i],5,'#fff');dot(g,points[i],3,'#2076da')}
+ }return}
+ if(kind==='brooklyn'||kind==='wave'){
+ const dark=kind==='wave';if(dark){g.fillStyle='#142f37';g.fillRect(0,0,w,h)}
+ else{g.save();g.translate(w*.55,h*.55);g.rotate(-.32);for(let i=-35;i<35;i++){line(g,[[-w,i*h*.074],[w,i*h*.074]],'#fff6',i%6===0?2:1);line(g,[[i*w*.094,-h],[i*w*.094,h]],'#fff7',1)}g.restore()}
+ for(let i=0;i<127;i++){const x=i/126,a=.018+(.64+.36*sin(74*x)**2)*(.13*exp(-(((x-.19)/.06)**2))+.37*exp(-(((x-.42)/.095)**2))+.27*exp(-(((x-.62)/.065)**2))+.17*exp(-(((x-.8)/.06)**2)));
+ line(g,[[w*x,h*(.5-a)],[w*x,h*(.5+a)]],dark?'#ffb899':(i%8===0?'#c25036':'#773426'),Math.max(1.4,w/220))}
+ return}
+ g.fillStyle='#e1e7f5';g.fillRect(0,0,w,h);
+ for(let i=0;i<6;i++){
+ let x=w*(.085+(i%2)*.46),y=h*(.29+Math.floor(i/2)*.27);
+ let pts=profile(i*2,0).map((v,j)=>[x+w*.37*j/23,y-h*.225*v/100]);
+ line(g,[[x,y],...pts,[x+w*.37,y]],null,0,'#456ec140');line(g,pts,'#254e98',2);line(g,[[x,y],[x+w*.37,y]],'#5078bb');label(g,sensorName(i*2),[x,y-h*.135],'left',Math.min(14,w*.029),'#284c85')
+ }
+}
+for(const id of ['engagement','brooklyn']){const canvas=$('#'+id);canvas.dataset.study=id;resize.observe(canvas)}
+function makeReport(r,index){
+ const box=make('article','report'),copy=make('div'),action=make(r.sample?'button':'a','textlink',r.sample?'Read the report':'Open report');
+ copy.append(make('div','badge',r.label),make('h3','',r.title),make('p','',r.description),action);box.append(copy);
+ if(!r.sample){action.href=r.href;action.setAttribute('aria-label','Open report — '+r.title);if(r.image){const img=make('img');img.alt=r.alt||'';img.src=r.image;img.style.width='100%';box.append(img)}}
+ else{
+ const data=Array.from({length:13},(_,i)=>{const arr=profile(i,0),v=Math.max(...arr);return {name:sensorName(i),peak:v,when:arr.indexOf(v)+1}});
+ const sort=data.slice().sort((a,b)=>b.peak-a.peak),best=sort[0],low=sort.at(-1);
+ const paper=make('div','paper'),title=make('h4','','Peak intensity by sensor · 0–100');paper.append(title);
+ for(const item of data){const row=make('div','bar'+(item.peak===best.peak?' best':'')),track=make('span'),bar=make('i');bar.style.width=item.peak+'%';track.append(bar);row.append(make('span','sensorName',item.name),track,make('b','',item.peak));paper.append(row)}
+ const body=make('div','reportBody');body.hidden=true;body.id='report-'+index;
+ body.append(make('h3','','Peak intensity reaches '+best.peak+' at '+best.name),make('h4','','What stands out'),make('p','',best.name+' reaches its highest reading at step '+best.when+'. The lowest sensor peak is '+low.peak+' at '+low.name+', a spread of '+(best.peak-low.peak)+' points. These peak values can occur at different time steps.'),make('h4','','How to read the chart'),make('p','','Each bar shows the maximum of 24 readings for one simulated sensor. The scale runs from 0 to 100. A single high reading can drive a peak, so comparing full profiles helps distinguish a brief spike from a sustained signal.'),make('h4','','Source and scope'),make('p','','An illustrative mathematical simulation generates 13 sensor profiles. This snapshot uses frame 0 throughout, independent of playback. The readings have no physical units or connection to any organization.'));
+ const inspect=make('button','textlink','Inspect the peak in 2D');inspect.onclick=()=>{run(false);frame=0;sensor=+best.name.slice(1)-1;step=best.when-1;$('#sensor').value=sensor;$('#step').value=step+1;if($('#details').hidden)$('#more').click();$('[data-mode="2d"]').click();$('#lab').scrollIntoView({block:'center'});$('#more').focus({preventScroll:true})};body.append(inspect);
+ action.setAttribute('aria-expanded','false');action.setAttribute('aria-controls',body.id);action.onclick=()=>{body.hidden=!body.hidden;action.setAttribute('aria-expanded',String(!body.hidden));action.textContent=body.hidden?'Read the report':'Close report'};box.append(paper,body)
+ }
+ $('#reportList').append(box)
+}
+reports.forEach(makeReport);
+const modal=$('#viewer'),stage=$('#stage');let activeMedia=null;
+function stopMedia(){if(activeMedia)activeMedia()}
+function study(item){const cv=make('canvas');cv.dataset.study=item.study;cv.setAttribute('role','img');cv.setAttribute('aria-label',item.alt);resize.observe(cv);return cv}
+function image(src,alt){const img=make('img');img.src=src;img.alt=alt;img.loading='lazy';return img}
+function openItem(item){
+ run(false);$('#mediaTitle').textContent=item.title;$('#mCaption').textContent=item.label+' · '+item.alt;stage.replaceChildren();
+ if(item.study)stage.append(study(item));
+ else if(item.type==='video'){
+ const v=make('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=item.src;v.setAttribute('aria-label',item.alt);if(item.poster)v.poster=item.poster;
+ if(item.captions){const track=make('track');track.kind='captions';track.srclang=item.language||'en';track.label=item.captionLabel||'English';track.default=true;track.src=item.captions;v.append(track)}
+ v.onerror=()=>stage.append(make('p','','Video unavailable. Check the media file or browser format support.'));stage.append(v);activeMedia=()=>v.pause()
+ }else if(item.type==='animated'){
+ const holder=make('div'),toggle=make('button','textlink');stage.append(holder,toggle);let moving=false;
+ const update=flag=>{moving=flag;holder.replaceChildren(flag?image(item.src,item.alt):item.poster?image(item.poster,item.alt):make('p','',item.alt));toggle.textContent=flag?'Stop animation':'Play animation'};
+ update(false);toggle.onclick=()=>update(!moving);activeMedia=()=>update(false)
+ }else stage.append(image(item.src,item.alt));
+ modal.showModal()
+}
+$('#close').onclick=()=>modal.close();
+modal.onclose=()=>{stopMedia();activeMedia=null;stage.querySelectorAll('canvas').forEach(el=>resize.unobserve(el));stage.replaceChildren()};
+gallery.forEach(item=>{
+ const tile=make('button','tile'),preview=make('span','thumb');
+ const type=item.type==='video'?'Video':item.type==='animated'?'Animation':'Image';
+ if(item.study)preview.append(study(item));
+ else if(item.type==='animated'||item.type==='video'){if(item.poster)preview.append(image(item.poster,''));preview.append(make('span','button','View '+type.toLowerCase()))}
+ else preview.append(image(item.src,item.alt));
+ tile.append(preview,make('strong','',item.title),make('span','label',item.label));tile.onclick=()=>openItem(item);$('#media').append(tile)
+});

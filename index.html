@@ -5,6 +5,7 @@
 <meta name="description" content="Explore Jazib Rasheed’s public dashboards, interactive charts, analytics engineering projects and illustrative reports.">
 <meta name="theme-color" content="#fafbf8">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="reports.css">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap nav">
@@ -64,6 +65,63 @@
 </section>
 <section id="reports" class="block wrap">
 <div class="heading"><h2>Reports</h2></div>
+<article id="mosaic" class="lab-report" aria-labelledby="mosaic-title">
+  <div class="lab-top">
+    <div><p class="lab-note">Illustrative report · Synthetic data · No client involvement</p>
+    <h3 id="mosaic-title">Mosaic alignment</h3></div>
+    <button id="lab-light" type="button" aria-pressed="false">Light mode</button>
+  </div>
+  <p class="lab-intro">In this imagined tile generator, a tile aligns when its edges meet the pattern. Which patterns reach the 80% alignment target?</p>
+  <div class="lab-filters">
+    <label>Pattern<select id="lab-shape"><option value="all">All patterns</option><option value="0">Rosette</option><option value="1">Chevron</option><option value="2">Spiral</option></select></label>
+    <label>Window · November 2142<select id="lab-week"><option value="all">03–16 Nov · 14 days</option><option value="early">03–09 Nov · 7 days</option><option value="late">10–16 Nov · 7 days</option></select></label>
+    <button id="lab-reset" type="button">Reset view</button>
+  </div>
+  <div class="lab-metrics">
+    <div><span>Tiles generated</span><strong id="lab-total"></strong><div id="spark-total" aria-hidden="true"></div></div>
+    <div><span>Aligned</span><strong id="lab-match"></strong><div id="spark-match" aria-hidden="true"></div></div>
+    <div><span>Off pattern</span><strong id="lab-off"></strong><div id="spark-off" aria-hidden="true"></div></div>
+  </div>
+  <div class="lab-views">
+    <section class="lab-gauge" aria-labelledby="gauge-title">
+      <h4 id="gauge-title">Alignment rate</h4>
+      <div class="lab-dial"><div id="lab-arc" aria-hidden="true"></div><strong id="lab-percent"></strong></div>
+      <div class="lab-axis"><span>0%</span><span>100%</span></div>
+      <p id="lab-delta"></p>
+      <p class="lab-method">Aligned tiles ÷ all tiles in the selection.</p>
+    </section>
+    <section class="lab-trend" aria-labelledby="trend-title">
+      <div class="lab-row"><h4 id="trend-title">Daily trend</h4>
+      <div class="lab-tabs" role="group" aria-label="Trend measure"><button id="lab-count" aria-pressed="true">Tiles</button><button id="lab-rate" aria-pressed="false">Rate</button></div></div>
+      <div id="lab-legend"></div>
+      <div id="lab-plot" role="img" aria-label="Daily tile chart. Exact values follow in Daily detail."></div>
+      <label class="lab-inspector"><span id="lab-dayinfo"></span><input type="range" min="0" max="13" value="13" id="lab-cursor" aria-label="Inspect day on chart"></label>
+    </section>
+  </div>
+  <p id="lab-finding" role="status" aria-live="polite" aria-atomic="true"></p>
+  <div class="lab-row"><h4 id="lab-table-title">Daily detail</h4><span id="lab-table-count"></span></div>
+  <div class="lab-scroll" role="region" tabindex="0" aria-label="Scrollable daily figures. Activate a column heading to sort.">
+    <table aria-labelledby="lab-table-title">
+      <thead><tr>
+        <th scope="col" aria-sort="ascending"><button data-sort="day">Nov 2142</button></th>
+        <th scope="col"><button data-sort="total">Generated</button></th>
+        <th scope="col"><button data-sort="match">Aligned</button></th>
+        <th scope="col"><button data-sort="off">Off pattern</button></th>
+        <th scope="col"><button data-sort="rate">Rate</button></th>
+      </tr></thead><tbody id="lab-body"></tbody>
+    </table>
+  </div>
+  <button id="lab-all" aria-controls="lab-body" aria-expanded="false"></button>
+</article>
+<article id="palette-study" aria-labelledby="palette-title">
+  <div><p class="lab-note">Illustrative report · Synthetic data · No client involvement</p>
+  <h3 id="palette-title">A shift in colour</h3>
+  <p>Two imaginary palettes each contain 100 swatches. How much does the mix change between sketches?</p>
+  <p id="palette-text"></p></div>
+  <figure><figcaption>Share of swatches by colour</figcaption>
+  <div id="palette-bars"></div>
+  <p>Each bar spans 0–100%. The sketches use the same scale.</p></figure>
+</article>
 <div id="reportList"></div>
 </section>
 <section id="gallery" class="block wrap">
@@ -83,4 +141,4 @@
 </main>
 <footer><div class="wrap"><span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Jazib Rasheed</span><a href="https://www.linkedin.com/in/jazibrasheed-thedatavizard/">Connect on LinkedIn</a><a href="#main">Back to top</a></div></footer>
 <dialog id="viewer" aria-labelledby="mediaTitle"><div class="heading"><h3 id="mediaTitle"></h3><button id="close" autofocus>Close</button></div><div id="stage"></div><p id="mCaption"></p></dialog>
-<script src="content.js"></script><script src="script.js"></script></body></html>
+<script src="content.js"></script><script src="script.js"></script><script src="reports.js"></script></body></html>

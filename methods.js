@@ -70,6 +70,71 @@
       limits:['Peak intensity is unitless, on a 0–100 scale.','Peaks at distinct sensors may occur at different steps.','A high peak does not imply a sustained signal.','The explorer is independently interactive; its current frame does not filter this snapshot.']
     }
   };
+  // The story uses exactly the current reportFacts selection and its underlying rows.
+  // Only the questions, analytical interpretation and limits are editorial.
+  const count=n=>n.toLocaleString('en-US');
+  const percent=n=>n.toFixed(1)+'%';
+  const pp=n=>Math.abs(n).toFixed(1)+' pp';
+  const metric=(facts,name)=>facts.metrics.find(m=>m[0]===name)?.[2];
+  function narrative(key,f){
+    const r=f.rows;
+    if(key==='mosaic'){
+      const total=r.reduce((a,b)=>a+b[1],0),aligned=r.reduce((a,b)=>a+b[2],0),rate=100*(aligned/total);
+      const hits=r.filter(d=>d[4]>=80).length,high=r.reduce((a,b)=>a[4]>=b[4]?a:b),low=r.reduce((a,b)=>a[4]<=b[4]?a:b);
+      const state=rate>=80?(rate===80?'meets':'is above'):'is below';
+      return {
+        question:'Does the selected pattern meet the alignment target, and when does it struggle?',
+        figure:percent(rate),figureLabel:'Weighted alignment rate',
+        pattern:count(aligned)+' of '+count(total)+' tiles align. The selection '+state+' the invented 80% target; '+hits+' of '+r.length+' days meet it. The highest day is '+high[0]+' ('+percent(high[4])+').',
+        meaning:low[4]<80?'Start with '+low[0]+', the lowest day ('+percent(low[4])+'), and compare its edge settings with the best day before changing the rule.':'Every day meets the target. Keep checking future batches for drift, especially against '+low[0]+' ('+percent(low[4])+').',
+        limits:'The target and counts are fictional. Rates are weighted by tiles; the chart cannot identify the cause of a mismatch.'
+      };
+    }
+    if(key==='puzzle'){
+      const groups=[...new Set(r.map(d=>d[0]))].map(n=>({name:n,rows:r.filter(d=>d[0]===n)}));
+      const [solo,guided]=groups, a=solo.rows.at(-1), b=guided.rows.at(-1),gap=b[3]-a[3];
+      const lower=a[3]<=b[3]?solo:guided, worst=lower.rows.slice(0,-1).reduce((a,b)=>Number(a[4])>=Number(b[4])?a:b);
+      const index=lower.rows.indexOf(worst),next=lower.rows[index+1];
+      return {
+        question:'Where do attempts drop off, and does the introduction change the finish rate?',
+        figure:pp(gap),figureLabel:'Finish-rate gap',
+        pattern:guided.name+' finishes '+percent(b[3])+' ('+b[2]+' of '+guided.rows[0][2]+'); '+solo.name.toLowerCase()+' finishes '+percent(a[3])+' ('+a[2]+' of '+solo.rows[0][2]+').',
+        meaning:'The biggest count loss in the lower-finishing group is '+worst[4]+' between '+worst[1]+' and '+next[1]+'. Test an optional hint at that transition, then compare finish rates.',
+        limits:'These synthetic groups are unpaired and have different start totals. The comparison does not establish why attempts finished.'
+      };
+    }
+    if(key==='queue'){
+      const last=r.at(-1),peak=r.reduce((a,b)=>a[4]>=b[4]?a:b),diff=last[5]-last[4];
+      const capacity=metric(f,'Selected capacity'),minimum=metric(f,'Minimum clearing capacity');
+      return {
+        question:'How much capacity is enough to clear all eight batches?',
+        figure:count(last[4]),figureLabel:'Frames still waiting after cycle eight',
+        pattern:'At '+capacity+', '+(last[4]===0?'the selected queue clears':last[4]+' frames remain')+'. Baseline ends with '+last[5]+'. '+(diff>0?'That is '+diff+' fewer waiting frames.':'The settings match.')+' The selected queue peaks at '+peak[4]+' in cycle '+peak[0]+'.',
+        meaning:'The smallest whole-number capacity that clears this sequence is '+minimum+'. Compare the settings to see when another increase stops changing the final queue.',
+        limits:'Arrivals, capacity and effort are invented; frames take equal effort and unused capacity expires. This does not predict a real render deadline.'
+      };
+    }
+    if(key==='palette-study'){
+      const A=r.map(d=>d[2]),B=r.map(d=>d[4]),spread=v=>Math.max(...v)-Math.min(...v),sa=spread(A),sb=spread(B);
+      const max=r.reduce((a,b)=>Math.abs(a[5])>=Math.abs(b[5])?a:b),delta=sa-sb;
+      return {
+        question:'Which sketch distributes its swatches more evenly?',
+        figure:pp(delta),figureLabel:delta>=0?'Narrower spread in sketch B':'Narrower spread in sketch A',
+        pattern:'The largest-to-smallest share gap is '+pp(sa)+' in A and '+pp(sb)+' in B. '+max[0]+' changes the most, from '+percent(max[2])+' to '+percent(max[4])+'.',
+        meaning:'A smaller range suggests a more even distribution under this definition. Inspect the individual color changes before making a choice.',
+        limits:'The swatches are invented. A more even mix does not establish contrast, legibility or creative preference.'
+      };
+    }
+    const high=r.reduce((a,b)=>a[1]>=b[1]?a:b),low=r.reduce((a,b)=>a[1]<=b[1]?a:b);
+    return {
+      question:'Which simulated sensor has the highest peak, and what does the peak leave out?',
+      figure:count(high[1])+' / 100',figureLabel:'Highest peak · '+high[0],
+      pattern:high[0]+' reaches '+high[1]+' at step '+high[2]+'. '+low[0]+' has the lowest sensor peak ('+low[1]+'), a '+(high[1]-low[1])+'-point spread.',
+      meaning:'Inspect '+high[0]+' around step '+high[2]+' in the 2D profile. Compare neighboring readings to see whether the maximum is a brief spike or part of a broader rise.',
+      limits:'All readings are synthetic. This is a frame-0 snapshot; rotating or playing the separate 3D explorer does not change the report.'
+    };
+  }
+
   const views=[];
   function table(cols,records,caption){
     const wrap=node('div','method-overflow');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',caption);
@@ -114,21 +179,40 @@
     const nav=node('div','report-nav');nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Views for '+(root.querySelector('h3').textContent));
     const scope=node('p','report-scope');scope.setAttribute('aria-live','polite');scope.setAttribute('aria-atomic','true');
     const method=node('div','report-panel method-panel'),data=node('div','report-panel data-panel');
-    const panels=[over,method,data],labels=['Overview','Methodology','Data'];
+    const summaryPanel=node('div','report-panel narrative-panel');
+    const panels=[summaryPanel,over,method,data],labels=['Story','Overview','Methodology','Data'],suffixes=['story','0','1','2'];
     let active=0,step=0;
     const tabs=labels.map((label,i)=>{
-      const t=node('button','report-tab',label);t.type='button';t.id=key+'-tab-'+i;
-      t.setAttribute('role','tab');t.setAttribute('aria-controls',key+'-panel-'+i);
-      const p=panels[i];p.id=key+'-panel-'+i;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',t.id);p.tabIndex=0;
+      const t=node('button','report-tab',label);t.type='button';t.id=key+'-tab-'+suffixes[i];
+      t.setAttribute('role','tab');t.setAttribute('aria-controls',key+'-panel-'+suffixes[i]);
+      const p=panels[i];p.id=key+'-panel-'+suffixes[i];p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',t.id);p.tabIndex=0;
       t.onclick=()=>select(i);
       t.onkeydown=e=>{
-        const next=e.key==='ArrowRight'?(i+1)%3:e.key==='ArrowLeft'?(i+2)%3:e.key==='Home'?0:e.key==='End'?2:-1;
+        const n=tabs.length;
+        const next=e.key==='ArrowRight'?(i+1)%n:e.key==='ArrowLeft'?(i+n-1)%n:e.key==='Home'?0:e.key==='End'?n-1:-1;
         if(next>=0){e.preventDefault();select(next);tabs[next].focus()}
       };
       nav.append(t);return t;
     });
-    function select(i){active=i;tabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));t.tabIndex=i===j?0:-1;panels[j].hidden=i!==j});if(i===1||i===2)update()}
+    function select(i){active=i;tabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));t.tabIndex=i===j?0:-1;panels[j].hidden=i!==j});update()}
     root.append(nav,scope,...panels);
+    const question=node('h4','narrative-question');
+    const highlight=node('div','narrative-highlight'),numberBox=node('div','narrative-number-box');
+    const number=node('strong','narrative-number'),numberLabel=node('span','narrative-number-label');
+    numberBox.setAttribute('role','status');numberBox.setAttribute('aria-live','polite');numberBox.setAttribute('aria-atomic','true');numberBox.append(number,numberLabel);
+    const pattern=node('p','narrative-pattern');highlight.append(numberBox,pattern);
+    const explanation=node('div','narrative-explanation'),meaningBox=node('div'),limitsBox=node('div');
+    const meaning=node('p'),limit=node('p');
+    meaningBox.append(node('h5','','What it suggests'),meaning);
+    limitsBox.append(node('h5','','What it cannot tell us'),limit);
+    explanation.append(meaningBox,limitsBox);
+    const action=node('button','narrative-next','Explore the charts →');action.type='button';
+    action.onclick=()=>{select(1);tabs[1].focus()};
+    summaryPanel.append(question,highlight,explanation,action);
+    function updateNarrative(f){
+      const result=narrative(key,f);
+      for(const [el,value] of [[question,result.question],[number,result.figure],[numberLabel,result.figureLabel],[pattern,result.pattern],[meaning,result.meaning],[limit,result.limits]])if(el.textContent!==value)el.textContent=value;
+    }
     const hero=node('div','method-hero');
     const intro=node('div');intro.append(node('h4','','How the numbers are made'),node('p','',doc.grain));
     const facts=node('dl','method-facts');
@@ -163,26 +247,27 @@
     doc.flow.forEach(v=>flow.append(node('li','',v)));lineage.append(flow);method.append(lineage);
     const limits=makeSection('Assumptions and limits'),list=node('ul','method-limits');
     doc.limits.forEach(v=>list.append(node('li','',v)));limits.append(list);method.append(limits);
-    method.append(node('p','method-version','Portfolio methodology · Revision 2 · Synthetic demonstration'));
+    method.append(node('p','method-version','Portfolio methodology · Synthetic demonstration'));
     const top=node('div','method-data-top');top.append(node('h4','','Data behind this view'));
     const dl=node('button','method-download','Download synthetic CSV');dl.type='button';dl.onclick=()=>csv(key);top.append(dl);data.append(top);
     const datap=node('p','method-data-note','The full selection is shown here, including the precision needed to check the calculations. The CSV contains the same underlying values before display rounding.');
     const records=node('div');data.append(datap,records);
     function update(){
       const f=window.reportFacts[key];
-      scope.textContent='Current view: '+f.selection;
+      const selected='Current view: '+f.selection;if(scope.textContent!==selected)scope.textContent=selected;
       factValues[0].textContent=f.source;factValues[1].textContent=f.selection;
-      if(active===1){drawStory();metricContent.replaceChildren(table(['Metric','Calculation','Current result'],f.metrics,'Metric definitions for the current selection'))}
-      if(active===2)records.replaceChildren(table(f.columns,f.rows,'Synthetic data · '+f.rows.length+' rows'));
+      if(active===0)updateNarrative(f);
+      if(active===2){drawStory();metricContent.replaceChildren(table(['Metric','Calculation','Current result'],f.metrics,'Metric definitions for the current selection'))}
+      if(active===3)records.replaceChildren(table(f.columns,f.rows,'Synthetic data · '+f.rows.length+' rows'));
     }
     // When reading the desktop story, let the visible chapter drive the companion.
     // Direct selection is always available and mobile shows its result inline.
     let scrollQueued=false;
     window.addEventListener('scroll',()=>{
-      if(active!==1||innerWidth<=800||scrollQueued)return;
+      if(active!==2||innerWidth<=800||scrollQueued)return;
       scrollQueued=true;requestAnimationFrame(()=>{
         scrollQueued=false;
-        if(active!==1)return;
+        if(active!==2)return;
         const box=board.getBoundingClientRect(),line=innerHeight*.43;
         if(box.top>line||box.bottom<line)return;
         let i=0;buttons.forEach((b,j)=>{if(b.getBoundingClientRect().top<=line)i=j});

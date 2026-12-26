@@ -6,9 +6,9 @@
  const links=[...nav.querySelectorAll('a[href^="#"]')],reportLinks=[...document.querySelectorAll('.report-index a[href^="#"]')];
  const currentId=()=>{try{return decodeURIComponent(location.hash.slice(1))||'main'}catch{return 'main'}};
  const viewOf=target=>target?.closest('[data-page]')?.dataset.page||'main';
- const reportOf=target=>target?.closest('[data-report-page]')?.dataset.reportPage||'mosaic';
+ const reportOf=target=>target?.closest('[data-report-page]')?.dataset.reportPage||'shuttle';
  const pageFor=id=>pages.find(p=>p.dataset.page===id);
- let lastHash=null,currentView='main',currentReport='mosaic';
+ let lastHash=null,currentView='main',currentReport='shuttle';
  function closeMenu(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.textContent='Menu'}
  function showAncestors(target){
   if(!target)return;
@@ -42,13 +42,13 @@
   const id=currentId(),hash=location.hash;
   if(!force&&hash===lastHash)return;
   lastHash=hash;
-  const target=document.getElementById(id);
+  const target=document.getElementById(id)||(['gallery-studies','media-studies'].includes(id)?document.getElementById('gallery'):null);
   const view=viewOf(target),report=view==='reports'?reportOf(target):null,previous=currentView;
   currentView=view;currentReport=report;
   for(const page of pages){const hidden=page.dataset.page!==view;page.hidden=hidden;page.inert=hidden}
   for(const group of reports){const hidden=view==='reports'&&group.dataset.reportPage!==report;group.hidden=hidden;group.inert=hidden}
   for(const a of links){if(a.hash==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
-  for(const a of reportLinks){const linked=document.getElementById(a.hash.slice(1));if(view==='reports'&&reportOf(linked)===report)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  for(const a of reportLinks){const linked=document.getElementById(a.hash.slice(1));if(view==='reports'&&reportOf(linked)===report){a.setAttribute('aria-current','page');const archive=a.closest('details');if(archive)archive.open=true}else a.removeAttribute('aria-current')}
   skip.href='#'+view;
   const top=document.querySelector('footer a[href^="#"]');if(top){top.href='#'+view;top.textContent='Back to top'}
   // Pauses playback synchronously when changing views/reports; observers handle in-view motion.

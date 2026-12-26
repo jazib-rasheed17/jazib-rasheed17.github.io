@@ -21,7 +21,7 @@
       return v=>{value.textContent=percentage(v);fill.style.width=(v*100)+'%'};
     }
     fig.append(node('figcaption','','Share of folded shapes · 0–100%'));
-    const showMean=bar('Equal weight per batch','#655595'),showCombined=bar('Equal weight per shape','#007466');
+    const showMean=bar('Equal weight per batch','#655595'),showCombined=bar('Equal weight per shape','#0d3967');
     controls.append(label,reset);fig.append(status,controls);
     const example=node('p');copy.insertBefore(example,notes);
     function update(){
@@ -76,7 +76,7 @@
   const mix=(a,b,t)=>a.map((n,i)=>n+(b[i]-n)*t);
   function shade(value,k=1){
     const v=value/100;
-    const rgb=v<.42?mix([207,243,232],[55,188,167],v/.42):mix([55,188,167],[4,64,78],(v-.42)/.58);
+    const rgb=v<.42?mix([205,222,240],[68,126,190],v/.42):mix([68,126,190],[20,55,99],(v-.42)/.58);
     return 'rgb('+rgb.map(n=>round(n*k)).join(',')+')';
   }
   function polygon(pts,fill,stroke,width){
@@ -98,16 +98,16 @@
     const project=(u,v,z)=>[midX+scale*u,midY+scale*(tilt*v-z)];
     const mapPoint=(x,y,z=0)=>project(x*cos(a)-y*sin(a),x*sin(a)+y*cos(a),z);
     const base=[[-14,-13],[14,-13],[14,13],[-14,13]];
-    if(!overhead)polygon(base.map(([x,y])=>mapPoint(x,y,-.65)),'#608593','#527886',1);
-    polygon(base.map(([x,y])=>mapPoint(x,y)),'#aed4df','#8aaeb7',.65);
+    if(!overhead)polygon(base.map(([x,y])=>mapPoint(x,y,-.65)),'#66798d','#586c80',1);
+    polygon(base.map(([x,y])=>mapPoint(x,y)),'#b3c6da','#8fa0b2',.65);
     // Darker water edge and pale urban land. Road grid clips to fictional coastlines.
     for(const shape of land){
       const pts=shape.map(([x,y])=>mapPoint(x,y,.05));
-      polygon(pts,'#f2f0df','#b8bba7',.9);
+      polygon(pts,'#e3e7ed','#abb7c7',.9);
       g.save();g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();
       for(let k=-20;k<=20;k+=1.35){
         const p0=mapPoint(k,-18,.07),p1=mapPoint(k+6,18,.07),p2=mapPoint(-18,k,.07),p3=mapPoint(18,k-5,.07);
-        g.strokeStyle='#fffdf4';g.lineWidth=Math.max(.6,scale*.12);g.beginPath();g.moveTo(...p0);g.lineTo(...p1);g.moveTo(...p2);g.lineTo(...p3);g.stroke();
+        g.strokeStyle='#f9fbfe';g.lineWidth=Math.max(.6,scale*.12);g.beginPath();g.moveTo(...p0);g.lineTo(...p1);g.moveTo(...p2);g.lineTo(...p3);g.stroke();
       }
       g.restore();
     }
@@ -125,7 +125,7 @@
         if(offsets[i][0]<=offsets[j][0])continue;
         const wall=[foot[i],foot[j],cap[j],cap[i]];
         const shine=.76-.16*(offsets[i][0]+offsets[j][0])/1.65;
-        polygon(wall,chosen?(shine>.76?'#e99d36':'#ae6220'):shade(cell.value,shine),'rgba(4,64,65,.13)',.5);
+        polygon(wall,chosen?(shine>.76?'#e99d36':'#ae6220'):shade(cell.value,shine),'rgba(20,55,99,.17)',.5);
         faces.push({index:cell.index,pts:wall});
       }
       polygon(cap,chosen?'#ffd67a':shade(cell.value),chosen?'#52331a':'rgba(254,255,255,.7)',chosen?1.6:.7);
@@ -135,8 +135,8 @@
     const [px,py]=anchor,half=pin.offsetWidth/2+3;
     const tx=clamp(px,half,w-half),ty=Math.max(pin.offsetHeight+3,py-Math.min(42,h*.11));
     pin.style.left=tx+'px';pin.style.top=ty+'px';
-    g.beginPath();g.moveTo(tx,ty);g.lineTo(px,py);g.strokeStyle='#132f33';g.lineWidth=1.4;g.stroke();
-    g.beginPath();g.arc(px,py,4.2,0,PI*2);g.fillStyle='#ffdb83';g.fill();g.strokeStyle='#132f33';g.lineWidth=2;g.stroke();
+    g.beginPath();g.moveTo(tx,ty);g.lineTo(px,py);g.strokeStyle='#17232f';g.lineWidth=1.4;g.stroke();
+    g.beginPath();g.arc(px,py,4.2,0,PI*2);g.fillStyle='#ffdb83';g.fill();g.strokeStyle='#17232f';g.lineWidth=2;g.stroke();
   }
   function stop(){
     spin=false;last=null;cancelAnimationFrame(raf);rotate.dataset.active='false';rotate.textContent=motion.matches?'Rotate 30°':'Rotate';rotate.setAttribute('aria-label',motion.matches?'Rotate city view 30 degrees':'Start rotating city view');

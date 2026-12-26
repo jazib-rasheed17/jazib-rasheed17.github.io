@@ -69,6 +69,22 @@
       flow:['Independent toy-model inputs','Service + cycle selection','Group counts and weighted ratios','Six scenes, overview and exact CSV'],
       limits:['Entirely invented, not transformed from any real client or operational data.','Ordinal cycles and relative hours have no corresponding dates, clock times or schedules.','Boardings are not distinct riders. Offered seat slots are fictional across arrival events.','Simulation credits are comparison tokens, not money. On-time is a generated binary label, not a real-world service target.','No real costs, forecasts, capacity or performance conclusions can be inferred.']
     },
+    store:{
+      grain:'One invented aggregate per ordinal cycle, store and product group; 48 rows before filtering.',
+      includes:'Selected ordinal cycles and stores, all four product groups.',
+      excludes:'Real stores, customers, transactions, money, locations and dates.',
+      steps:[['Generate','Create 48 deterministic toy rows.','4 × 3 × 4 = 48'],['Select','Intersect store and cycle filters.','Matching rows'],['Reconcile','Gross and refund credits are invented and additive.','Net = gross − refunds'],['Compare','Rank net credits; compute weighted refund share and cumulative group shares.','Refund share = Σ refunds ÷ Σ gross × 100; group share = group net ÷ total net × 100']],
+      flow:['Toy aggregates','Select stores and cycles','Reconcile credits','Story, overview and exact CSV'],
+      limits:['Credits are fictional units, not money.','No transaction-level observations or real store performance.','Cumulative shares use unrounded values; displayed figures are rounded.']
+    },
+    district:{
+      grain:'One invented aggregate per ordinal cycle and numbered schematic zone; 24 rows before filtering.',
+      includes:'Selected cycle and zone; all categories of requests.',
+      excludes:'Actual geographic boundaries, locations, people, clients or services.',
+      steps:[['Generate','Create 24 deterministic toy rows.','4 × 6 = 24'],['Select','Intersect zone and cycle filters.','Matching rows'],['Count outcomes','Each request is fulfilled or unfulfilled.','Unfulfilled = requests − fulfilled'],['Compare','Sum counts across selection; compute weighted rate.','Rate = Σ fulfilled ÷ Σ requests × 100']],
+      flow:['Toy zone aggregates','Select zones and cycles','Sum and divide','Schematic, charts and CSV'],
+      limits:['The map is a schematic six-cell grid, not geography.','No real service outcomes or causal evidence.','Rate uses summed counts, not an average of zone rates.']
+    },
     reportList:{
       grain:'One simulated unitless intensity per sensor and time step in a fixed animation frame.',
       includes:'All 13 synthetic sensors and 24 time steps at frame 0.',
@@ -142,6 +158,8 @@
       const a=f.summary;
       return {question:'How can six related measures tell a coherent fictional shuttle story?',figure:count(a.boardings),figureLabel:'Fictional boardings in selection',pattern:a.peak[0]+' · '+a.peak[1]+' is the largest invented weekday/hour total ('+count(a.peak[2])+' boardings).',meaning:'Use the same service and cycle filters to inspect boardings, demand, service share, weighted seat fill, credits per boarding and on-time arrivals. Methodology and Data show the denominators and underlying generated aggregates.',limits:'All scenarios, labels and numbers are invented. Credits are not money, ordinal slots are not real schedules, and no real client, passenger, costs or performance is represented.'};
     }
+    if(key==='store'){const a=f.summary;return {question:'Which fictional product groups contribute most after returns?',figure:count(a.net)+' credits',figureLabel:'Net sales credits',pattern:a.byGroup[0].label+' leads the selection with '+count(a.byGroup[0].value)+' net credits.',meaning:'Compare the cumulative group shares and refund share before deciding what to inspect next.',limits:'All shops, categories and figures are invented; credits are not currency.'}}
+    if(key==='district'){const a=f.summary;return {question:'Where are fictional requests concentrated, and how many were fulfilled?',figure:percent(a.rate),figureLabel:'Weighted fulfillment rate',pattern:count(a.fulfilled)+' of '+count(a.requests)+' fictional requests were fulfilled.',meaning:'Compare unfulfilled totals by abstract zone; investigate causes separately.',limits:'No real geography, operations or outcomes; illustrative data only.'}}
     const high=r.reduce((a,b)=>a[1]>=b[1]?a:b),low=r.reduce((a,b)=>a[1]<=b[1]?a:b);
     return {
       question:'Which simulated sensor has the highest peak, and what does the peak leave out?',

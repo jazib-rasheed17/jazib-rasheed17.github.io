@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="reports.css">
 <link rel="stylesheet" href="explore.css">
 <link rel="stylesheet" href="projects.css">
+<link rel="stylesheet" href="journey.css">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap nav">
@@ -16,8 +17,8 @@
 <nav aria-label="Main" id="navigation"><a href="#main">Home</a><a href="#reports">Reports</a><a href="#projects">Projects</a><a href="#articles">Visual Articles</a><a href="#gallery">Gallery</a><a href="#about">About</a><a href="#skills">Skills</a></nav>
 <a class="linkedin" href="https://www.linkedin.com/in/jazibrasheed-thedatavizard/"><b aria-hidden="true">in</b> LinkedIn</a>
 </div></header>
-<main id="main">
-<div class="wash">
+<main id="main" tabindex="-1">
+<div class="wash" id="home-view" data-page="main">
 <section class="hero wrap" aria-labelledby="title">
 <div class="intro">
 <div class="welcome">
@@ -29,9 +30,9 @@
 <div class="actions"><a class="button" href="#reports">Explore reports <span aria-hidden="true">↗</span></a><a class="textlink" href="#projects">View projects</a></div>
 </div>
 <figure class="hex-lab" aria-labelledby="hex-title">
-  <figcaption class="hex-stage-header"><div><h2 id="hex-title">Hex field</h2><span class="hex-label">127 columns · Synthetic values</span></div><span class="hex-stage-hint">Interactive 3D grid</span></figcaption>
+  <figcaption class="hex-stage-header"><div><h2 id="hex-title">City in motion</h2><span class="hex-label">NYC-inspired · Fictional geography and values</span></div><span class="hex-stage-hint">Illustrative city map</span></figcaption>
   <div class="hex-scene">
-    <canvas id="hex-map" role="img" aria-describedby="hex-help" aria-label="Synthetic hexagonal grid. Each column shows one unitless value. Controls and all values follow."></canvas>
+    <canvas id="hex-map" role="img" aria-describedby="hex-help" aria-label="Illustrative New York-inspired city islands with synthetic hexagonal columns. This is not an actual map or measured data. All values follow."></canvas>
     <div id="hex-pin" aria-hidden="true"></div>
   </div>
   <div class="hex-control-bar">
@@ -42,24 +43,51 @@
       <button id="hex-reset" type="button">Reset</button>
     </div>
   </div>
-  <p id="hex-help">Drag to rotate or select a column to inspect it. Height and colour show a fictional value from 0 to 100.</p>
+  <p id="hex-help">An imagined waterfront city. Rotate, pause or select a column; heights are invented, not geocoded observations.</p>
   <div class="hex-tools">
     <label>Angle <input id="hex-angle" aria-label="Rotation angle in degrees" type="range" min="0" max="359" step="1" value="25"></label>
     <label>Column <input id="hex-index" aria-label="Inspect column in grid order" type="range" min="1" max="127" value="64"></label>
     <output id="hex-output" for="hex-index" aria-live="polite" aria-atomic="true"></output>
   </div>
   <details id="hex-details"><summary>Explore all column values</summary>
-   <p>Read across each row in the unrotated top view. Use Left and Right to move through values, then Enter to select. The grid has no geographic reference.</p>
+   <p>Read across each row in the unrotated top view. Use Left and Right to move through values, then Enter to select. The coastline, roads, bridges and values are entirely invented. They evoke New York City but are not a geographic reference.</p>
    <div id="hex-data" class="data-overflow" tabindex="0" role="region" aria-label="Column values by row"></div>
   </details>
 </figure>
+</section>
+<section class="wrap home-index" aria-labelledby="home-index-title">
+  <div class="heading"><h2 id="home-index-title">Explore the portfolio.</h2></div>
+  <div class="home-snapshots">
+    <article class="snapshot snapshot-list">
+      <div class="snapshot-head"><span class="snapshot-mark snapshot-report" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><h3><a href="#reports">Reports <span aria-hidden="true">↗</span></a></h3></div>
+      <p>Six illustrative studies · synthetic data</p>
+      <ul><li><a href="#mosaic">Mosaic alignment</a></li><li><a href="#puzzle">Puzzle completion</a></li><li><a href="#queue">Render queue</a></li><li><a href="#palette-study">Color mix</a></li><li><a href="#reportList">Signal peaks</a></li><li><a href="#shuttle">Shuttle usage · six scenes</a></li></ul>
+      <a class="snapshot-link" href="#reports">Explore reports <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="snapshot snapshot-list">
+      <div class="snapshot-head"><span class="snapshot-mark snapshot-project" aria-hidden="true"><i></i><i></i><i></i></span><h3><a href="#projects">Projects <span aria-hidden="true">↗</span></a></h3></div>
+      <p>Engineering, analytics and public work</p>
+      <ul><li><a href="#project-modeling">Data Modeling &amp; Scalable Analytics</a></li><li><a href="#project-medallion">Medallion architecture</a></li><li><a href="#project-rls">Row-level security</a></li><li><a href="#project-claude">Claude report creation</a></li><li><a href="#noise-complaints">Noise Complaints</a></li><li><a href="#linkedin-dashboard">LinkedIn Engagement Story</a></li></ul>
+      <a class="snapshot-link" href="#projects">Explore projects <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="snapshot snapshot-list">
+      <div class="snapshot-head"><span class="snapshot-mark snapshot-article" aria-hidden="true"><i></i><i></i><i></i></span><h3><a href="#articles">Visual Articles <span aria-hidden="true">↗</span></a></h3></div>
+      <p>No articles published yet.</p>
+      <a class="snapshot-link" href="#articles">Visit articles <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="snapshot snapshot-list">
+      <div class="snapshot-head"><span class="snapshot-mark snapshot-skills" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h3><a href="#skills">Skills <span aria-hidden="true">↗</span></a></h3></div>
+      <ul><li>SQL · ClickHouse · dbt</li><li>Metabase · Tableau · 3D and motion charts</li><li>Claude · AI workflow automation</li><li>ClickHouse and Tableau credentials</li></ul>
+      <a class="snapshot-link" href="#skills">View skills &amp; credentials <span aria-hidden="true">→</span></a>
+    </article>
+  </div>
 </section></div>
-<section id="reports" class="block wrap">
+<section id="reports" data-page="reports" class="block wrap">
 <div class="heading"><h2>Reports</h2></div>
-<p class="report-intro">Five fictional scenarios, one approach: start with a question, explain the pattern, and make the calculation traceable. For real public dashboards, see <a class="textlink" href="#public">Projects</a>.</p>
-<div class="report-index" role="group" aria-label="Jump to a report">
-<a href="#mosaic">Mosaic alignment</a><a href="#puzzle">Puzzle completion</a><a href="#queue">Render queue</a><a href="#palette-study">Color mix</a><a href="#reportList">Signal peaks</a></div>
-<article id="mosaic" class="lab-report" aria-labelledby="mosaic-title">
+<p class="report-intro">Six fictional scenarios, one approach: start with a question, explain the pattern, and make the calculation traceable. For real public dashboards, see <a class="textlink" href="#public">Projects</a>.</p>
+<div class="report-index" role="group" aria-label="Choose a report">
+<a href="#mosaic">Mosaic alignment</a><a href="#puzzle">Puzzle completion</a><a href="#queue">Render queue</a><a href="#palette-study">Color mix</a><a href="#reportList">Signal peaks</a><a href="#shuttle">Shuttle usage</a></div>
+<article id="mosaic" data-report-page="mosaic" class="lab-report" aria-labelledby="mosaic-title">
   <div class="lab-top">
     <div><p class="lab-note">Illustrative report · Synthetic scenario and data</p>
     <h3 id="mosaic-title">Mosaic alignment</h3></div>
@@ -111,7 +139,7 @@
     <p>The gauge uses the full selection. Its gap is the selection rate minus 80% in percentage points. The table sorts the same days, the slider inspects one day, and the small trends have separate zero-based scales. The peak is the highest daily rate, with the earliest day breaking a tie. Counts cannot explain why edges mismatched.</p>
   </details>
 </article>
-<article id="puzzle" class="case-report" aria-labelledby="puzzle-title">
+<article id="puzzle" data-report-page="puzzle" class="case-report" aria-labelledby="puzzle-title">
   <div class="case-head">
     <div><p class="lab-note">Illustrative report · Synthetic scenario and data</p>
       <h3 id="puzzle-title">Where do puzzle attempts stall?</h3>
@@ -144,7 +172,7 @@
     <p>Share = attempts reaching the stage ÷ starts in that group × 100. Finish rate uses the final stage. Gap = guided rate − solo rate in percentage points. Loss = current count − next count. The next step targets the largest count loss in the lower-finishing group. Start totals differ and the groups are unpaired, so this comparison cannot establish cause.</p>
   </details>
 </article>
-<article id="queue" class="case-report" aria-labelledby="queue-title">
+<article id="queue" data-report-page="queue" class="case-report" aria-labelledby="queue-title">
   <div class="case-head">
     <div><p class="lab-note">Illustrative report · Synthetic scenario and data</p>
       <h3 id="queue-title">Can the render queue clear?</h3>
@@ -183,7 +211,7 @@
     <p>Rendered = minimum of capacity and (opening queue + arrivals). Closing = opening + arrivals − rendered. Each closing becomes the next opening. The minimum increase is the first whole number from zero upwards that leaves zero frames after cycle eight. It may fall between picker options. Frames take equal effort, idle capacity expires, and delays within a cycle are unknown.</p>
   </details>
 </article>
-<article id="palette-study" aria-labelledby="palette-title">
+<article id="palette-study" data-report-page="palette-study" aria-labelledby="palette-title">
   <div><p class="lab-note">Illustrative report · Synthetic scenario and data</p>
   <h3 id="palette-title">A shift in color</h3>
   <p>Two imaginary palettes each contain 100 swatches.</p>
@@ -195,7 +223,7 @@
     <p>Each invented sketch uses 100 equally weighted swatches in three mutually exclusive colours. Both sketches are shown in full with no filters. Colour share = swatches of that colour ÷ total swatches × 100. Change = B share − A share in percentage points. Spread = largest share − smallest share. A narrower spread indicates a more even mix. These counts cannot predict contrast, readability or preference.</p>
   </details>
 </article>
-<div class="signal-set" id="signal">
+<div class="signal-set" id="signal" data-report-page="signal">
 <div id="reportList"></div>
 <div class="signal-interactive">
 <figure id="lab" aria-labelledby="chartTitle">
@@ -214,8 +242,17 @@
 <details id="values"><summary>View values for this sensor</summary><p>Opening the values pauses the animation.</p><div id="numbers"></div></details>
 </div></figure>
 </div></div>
+<article id="shuttle" data-report-page="shuttle" class="case-report" aria-labelledby="shuttle-title">
+  <div class="case-head shuttle-case-head"><div><p class="lab-note">Illustrative report · Entirely fictional shuttle scenario and synthetic data</p><h3 id="shuttle-title">Shuttle usage · a six-scene story</h3><p>Invented services, ordinal cycles, weekday/hour slots and simulation credits. No real passengers, routes, locations, dates, schedules, costs or operations.</p></div>
+  <div class="shuttle-filters" role="group" aria-label="Filter fictional shuttle data">
+    <label>Service<select id="shuttle-route"><option value="all">All fictional services</option><option value="A">Service A</option><option value="B">Service B</option><option value="C">Service C</option></select></label>
+    <label>Cycle<select id="shuttle-cycle"><option value="all">All fictional cycles</option><option value="1">Cycle 1</option><option value="2">Cycle 2</option><option value="3">Cycle 3</option><option value="4">Cycle 4</option></select></label>
+    <button id="shuttle-reset" type="button">Reset filters</button>
+  </div></div>
+  <div id="shuttle-overview"></div>
+</article>
 </section>
-<section id="projects" class="wrap block projects" aria-labelledby="projects-title">
+<section id="projects" data-page="projects" class="wrap block projects" aria-labelledby="projects-title">
 <span id="work" class="legacy-anchor" aria-hidden="true"></span>
 <div class="heading project-heading"><div><h2 id="projects-title">Projects</h2><p class="project-intro">A selection of my work in analytics engineering, access control and reporting.</p></div>
 <div class="project-jumps" aria-label="Project sections"><a href="#public">Public dashboards</a><a href="#more-projects">More projects</a></div></div>
@@ -223,7 +260,7 @@
 <div id="concepts" class="project-grid">
 <details class="project-card" id="project-modeling">
   <summary><div class="project-art art-modeling"><img src="media/project-artwork.jpg" alt="" loading="lazy" decoding="async"><span>Illustrative artwork</span></div><div class="project-card-copy"><p class="project-tag">ClickHouse · dbt</p><h3>Data Modeling &amp; Scalable Analytics</h3><p>Creating modeling layers with ClickHouse and dbt.</p><span class="project-open"><span class="open-label">View project</span><span class="close-label">Hide details</span><span class="project-indicator" aria-hidden="true"></span></span></div></summary>
-  <div class="project-detail"><h4>Project scope</h4><p>My work includes creating data modeling layers in ClickHouse and dbt. ClickHouse is the analytical database focus; dbt is used for modeling.</p>
+  <div class="project-detail"><h4>Project scope</h4><p>My work includes creating data modeling layers in ClickHouse and dbt. ClickHouse is the analytical database focus; dbt is used for modeling. Tableau and Metabase are tools for presenting modeled information.</p><div class="brand-strip" aria-label="Software tools"><img src="media/brands/clickhouse.svg" alt="ClickHouse"><img src="media/brands/dbt.png" alt="dbt"><img src="media/brands/tableau.png" alt="Tableau"><img src="media/brands/metabase.svg" alt="Metabase"></div>
   <div class="project-demo"><p class="demo-label">Illustrative technology relationship</p><h5>What each part contributes</h5>
   <div class="project-options" role="group" aria-label="Modeling technology"><button type="button" data-stack="0" aria-pressed="true">ClickHouse</button><button type="button" data-stack="1" aria-pressed="false">dbt</button><button type="button" data-stack="2" aria-pressed="false">Reporting</button></div>
   <p class="demo-result" id="stack-result" role="status">ClickHouse provides the analytical database where modeled data can be queried.</p>
@@ -232,7 +269,14 @@
 <details class="project-card" id="project-medallion">
   <summary><div class="project-art art-medallion"><img src="media/project-artwork.jpg" alt="" loading="lazy" decoding="async"><span>Illustrative artwork</span></div><div class="project-card-copy"><p class="project-tag">Analytics architecture</p><h3>Medallion architecture</h3><p>Organizing data into modeling layers for downstream products.</p><span class="project-open"><span class="open-label">View project</span><span class="close-label">Hide details</span><span class="project-indicator" aria-hidden="true"></span></span></div></summary>
   <div class="project-detail"><h4>Project scope</h4><p>My work includes medallion architecture and layered data modeling. A layered approach separates preparation, transformations, reporting models and the products that use them.</p>
-  <div class="project-demo"><p class="demo-label">Illustrative workflow · Not a production diagram</p><h5>From staging to products</h5>
+  <div class="project-demo"><p class="demo-label">Illustrative workflow · Not a production diagram</p><h5>From source data to trusted reporting</h5>
+  <div class="architecture-flow" aria-label="Illustrative overall data flow">
+    <div class="arch-stage arch-source"><small>01 · Source</small><b>Main database</b><span>Operational records</span></div><span class="arch-arrow" aria-hidden="true">→</span>
+    <div class="arch-stage arch-extract"><small>02 · Ingest</small><b>Extraction / ETL</b><span>Move and prepare data</span></div><span class="arch-arrow" aria-hidden="true">→</span>
+    <div class="arch-stage arch-layer"><small>03 · ClickHouse + dbt</small><img src="media/brands/clickhouse.svg" alt="ClickHouse"><b>Medallion modeling</b><span>Staging → Intermediate → Marts → Products</span></div><span class="arch-arrow" aria-hidden="true">→</span>
+    <div class="arch-stage arch-output"><small>04 · Consume</small><b>BI and AI reporting</b><span>Tableau · Metabase · Claude</span></div>
+  </div>
+  <p class="arch-explain">Medallion modeling is one part of the larger data path. Select each layer below to explore its purpose.</p>
   <div class="workflow-flow" role="group" aria-label="Illustrative workflow layers, from staging through intermediate and marts to products"><button type="button" data-layer="0" aria-pressed="true"><span class="layer-icon" aria-hidden="true"></span>Staging</button><span class="workflow-arrow" aria-hidden="true">→</span><button type="button" data-layer="1" aria-pressed="false"><span class="layer-icon" aria-hidden="true"></span>Intermediate</button><span class="workflow-arrow" aria-hidden="true">→</span><button type="button" data-layer="2" aria-pressed="false"><span class="layer-icon" aria-hidden="true"></span>Marts</button><span class="workflow-arrow" aria-hidden="true">→</span><button type="button" data-layer="3" aria-pressed="false"><span class="layer-icon" aria-hidden="true"></span>Products</button></div>
   <p class="demo-result" id="layer" role="status">Standardize source fields and data types. Keep the source identifiers so a record can be traced back.</p>
   <p class="demo-note">Select a layer to explore its general purpose. No actual tables, architecture or deployment details are shown.</p></div></div>
@@ -248,7 +292,8 @@
 </details>
 <details class="project-card" id="project-claude">
   <summary><div class="project-art art-claude"><img src="media/project-artwork.jpg" alt="" loading="lazy" decoding="async"><span>Illustrative artwork</span></div><div class="project-card-copy"><p class="project-tag">Claude · Reporting</p><h3>Claude report creation</h3><p>Creating reports with Claude, connecting analytical questions with clear communication.</p><span class="project-open"><span class="open-label">View project</span><span class="close-label">Hide details</span><span class="project-indicator" aria-hidden="true"></span></span></div></summary>
-  <div class="project-detail"><h4>Project scope</h4><p>My work includes creating reports with Claude. The broader aim of a report is to turn a question and its data into a readable explanation.</p>
+  <div class="project-detail"><h4>Project scope</h4><p>I use Claude to build reports and explain analytical questions. Writing a report with AI can be straightforward; designing accurate, traceable foundational data is the harder and more important part. I design pipelines and modeling layers with trusted inputs, explicit grain and definitions, then reconcile results before communicating them.</p>
+  <div class="trusted-flow" aria-label="Illustrative trusted data path"><b>Main database</b><span aria-hidden="true">→</span><b>ClickHouse<br>modeling layers</b><span aria-hidden="true">→</span><b>Marts / products</b><span aria-hidden="true">→</span><b>Metabase<br>sub-modeling</b><span aria-hidden="true">→</span><b>Claude reports</b></div><p class="demo-note">Illustrative workflow, not an employer's production architecture. AI output still needs reconciled definitions and review.</p>
   <div class="project-demo"><p class="demo-label">Illustrative reporting workflow</p><h5>From a question to a reviewed report</h5>
   <div class="project-options" role="group" aria-label="Illustrative reporting steps"><button type="button" data-report-flow="0" aria-pressed="true">Question</button><button type="button" data-report-flow="1" aria-pressed="false">Draft</button><button type="button" data-report-flow="2" aria-pressed="false">Check</button><button type="button" data-report-flow="3" aria-pressed="false">Story</button></div>
   <p class="demo-result" id="report-flow" role="status">Start with a question and define what the report is meant to explain.</p>
@@ -256,17 +301,17 @@
 </details>
 </div>
 <div id="public" class="project-subsection">
-<div class="subheading"><h3>Public dashboards</h3><p>Explore the original public work.</p></div>
+<div class="subheading"><h3>Public dashboards</h3><p>Descriptions of published work; additional authentic static Tableau exports are in the <a href="#gallery" class="textlink">gallery</a>.</p></div>
 <div class="pair public-pair">
-<article class="public-card"><a class="project" href="https://public.tableau.com/app/profile/thedatavizard/viz/MypersonalLinkedINEngagementandImpressionsStory/MyLinkedInGrowth#1">
+<article class="public-card" id="linkedin-dashboard"><div class="project">
 <div class="cover blue"><canvas id="engagement" aria-hidden="true"></canvas><span class="in" aria-hidden="true">in</span><small>Cover illustration</small></div>
 <div class="public-copy"><p class="kicker">Public work · Tableau Public</p><h3>My personal LinkedIn Engagement and Impressions Story</h3>
 <p>I built this Tableau story to follow my LinkedIn growth and explore how engagement and impressions changed over time.</p>
-<span class="textlink">Explore on Tableau Public</span></div></a></article>
-<article class="public-card"><a class="project" href="https://jazibrasheed.wixsite.com/thedatavizard/projects">
-<div class="cover noise"><canvas id="brooklyn" aria-hidden="true"></canvas><small>Cover illustration</small></div>
+<p class="demo-note">Cover illustration only; original interactive workbook is not embedded.</p></div></div></article>
+<article class="public-card" id="noise-complaints"><div class="project">
+<div class="cover noise"><canvas id="brooklyn" aria-hidden="true"></canvas><small>NYC-inspired illustration · Sound wave, not complaint data</small></div>
 <div class="public-copy"><p class="kicker">Public work · Interactive dashboard</p><h3>Noise Complaints</h3><p>For this Brooklyn, New York dashboard, I combined sparklines and slope charts so readers can follow trends and compare changes in noise complaints.</p>
-<span class="textlink">View the dashboard on Wix</span></div></a></article>
+<p class="demo-note">Only a conceptual cover is shown; no underlying complaint data are embedded.</p></div></div></article>
 </div></div>
 <div id="more-projects" class="project-subsection">
 <div class="subheading"><h3>More projects</h3><p>Additional projects from my LinkedIn profile, summarized without private work details.</p></div>
@@ -280,26 +325,52 @@
 </div><p class="more-link"><a class="textlink" href="https://www.linkedin.com/in/jazibrasheed-thedatavizard/">View my public LinkedIn profile</a></p>
 </div>
 </section>
-<section id="articles" class="block wrap" aria-labelledby="articles-title">
+<section id="articles" data-page="articles" class="block wrap" aria-labelledby="articles-title">
 <div class="heading"><h2 id="articles-title">Visual Articles</h2></div>
-<div id="article-list"></div>
+<div id="article-list"><p class="empty-articles">No articles published yet.</p></div>
 </section>
-<section id="gallery" class="block wrap">
-<div class="heading"><h2>Visual gallery</h2></div><div class="gallery" id="media"></div>
+<section id="gallery" data-page="gallery" class="block wrap">
+<div class="heading"><div><h2>Visual gallery</h2><p>Authentic public Tableau exports, followed by chart studies from this portfolio’s synthetic reports. Select an image to enlarge it; a static export is not an interactive dashboard.</p></div></div><div class="gallery" id="media"></div>
 </section>
-<section id="about" class="wrap block about">
-<div><h2>About me</h2><p class="lead">I like to work on both sides of a chart.</p>
-<p>Behind the chart, I use SQL, dbt and ClickHouse to build and test data models. On the page, I choose the visual that makes the comparison clear, from a sparkline to a 3D surface.</p>
-<p>I use Claude to explore questions, draft documentation and automate repetitive work. I check the calculations and the story before sharing.</p>
-<div class="actions"><a class="textlink" href="https://jazibrasheed.wixsite.com/thedatavizard/">Visit my Wix portfolio</a></div></div>
+<section id="about" data-page="about" class="wrap block journey-section" aria-labelledby="about-title">
+<div class="journey-intro"><div><p class="kicker">About me</p><h2 id="about-title">Engineering roots.<br>Analytical curiosity.</h2><p class="lead">I like to work on both sides of a chart.</p>
+<p>I'm an AI-first analytics engineer with a background in electrical and computer engineering. I work with SQL, dbt and ClickHouse to model, validate and prepare trustworthy data; with Metabase, Tableau and Claude, I turn those foundations into reports and dashboards. I enjoy selecting the right form for an idea, from an understated sparkline to a 3D or motion chart.</p>
+<p>AI can make reporting and automation easier, but a useful story starts with accurate inputs, consistent definitions and careful reconciliation. I bring that habit to my analytical work. Outside analytics, I am a Bitcoin educator with an interest and study background in Austrian economics and monetary ideas.</p><p><a class="textlink" href="https://www.linkedin.com/in/jazibrasheed-thedatavizard/">Connect on LinkedIn</a></p></div>
+<aside class="journey-note"><h3>What connects my work</h3><ul><li>Engineering systems thinking</li><li>Trusted analytical foundations</li><li>Human-readable data stories</li><li>AI-assisted workflow design</li></ul></aside></div>
+<div class="journey-heading"><h3>Education &amp; work journey</h3><p>From studies in Karachi to Canadian education and analytics engineering. Roles and dates reflect my supplied public profile; descriptions are general, not claims about employer projects.</p></div>
+<ol class="career-timeline">
+<li><time>2004–2006</time><div><span class="timeline-type">Education</span><h4>Fazaia Degree College</h4><p>Science matriculation — foundational science study.</p></div></li>
+<li><time>2006–2008</time><div><span class="timeline-type">Education</span><h4>Adamjee Govt Science College</h4><p>Pre-engineering — developing the mathematical and scientific foundations for engineering.</p></div></li>
+<li><time>2009–2013</time><div><span class="timeline-type">Education · Karachi</span><h4>NED University</h4><p>B.E. Electrical and Electronics Engineering.</p></div></li>
+<li><time>2012</time><div><span class="timeline-type">Work · Internship</span><h4>Pakistan Steel Mills</h4><p>Student internship.</p></div></li>
+<li><time>2014–2016</time><div><span class="timeline-type">Work · Karachi</span><h4>Rays Technologies</h4><p>Service &amp; Validation Engineer — a foundation in technical service, verification and structured problem solving.</p></div></li>
+<li><time>2017–2018</time><div><span class="timeline-type">Education · Canada</span><h4>Lakehead University</h4><p>MSc Electrical &amp; Computer Engineering.</p></div></li>
+<li><time>2018–2021</time><div><span class="timeline-type">Work · Montreal</span><h4>Anton Paar Canada</h4><p>Customer Service &amp; Feedback Analyst — combining service context with analytical thinking.</p></div></li>
+<li><time>2021–2022</time><div><span class="timeline-type">Learning · Ongoing as described</span><h4>UC San Diego / edX</h4><p>Statistics and data science MicroMasters coursework.</p></div></li>
+<li><time>2021–2022</time><div><span class="timeline-type">Work · Freelance</span><h4>Tableau work &amp; training</h4><p>Data visualization and teaching, connecting analysis with accessible communication.</p></div></li>
+<li><time>2022</time><div><span class="timeline-type">Work · Internship</span><h4>Brainnest</h4><p>Internship — part of my transition into analytics roles.</p></div></li>
+<li><time>2022–2024</time><div><span class="timeline-type">Work</span><h4>Commutifi · Data Analyst</h4><p>Analytics and reporting, building experience in interpreting and communicating data.</p></div></li>
+<li class="current"><time>2024–Present</time><div><span class="timeline-type">Current role</span><h4>Commutifi · Analytics Engineer</h4><p>Analytics engineering: modeling and reliable analytical foundations for reporting. The demonstrations on this portfolio are independent, fictional concepts.</p></div></li>
+</ol>
 </section>
-<section class="wrap block toolbox" id="skills"><h2>Skills</h2><dl>
-<dt>AI & workflow automation</dt><dd>Claude, workflow design, validation</dd>
-<dt>Data & analytics engineering</dt><dd>SQL, dbt, ClickHouse, data modeling</dd>
-<dt>Visualization & reporting</dt><dd>Metabase, Tableau, Power BI, 3D and motion charts</dd>
-</dl><div class="cert"><i aria-hidden="true">✓</i> ClickHouse certified</div>
-</section>
+<section class="wrap block toolbox" id="skills" data-page="skills" aria-labelledby="skills-title">
+<div class="heading"><div><h2 id="skills-title">Skills &amp; credentials</h2><p>Tools, methods and continuous learning.</p></div></div>
+<div class="skill-grid">
+ <div><h3>Data &amp; analytics engineering</h3><p>SQL · ClickHouse · dbt · data modeling · layered architecture · data validation · access control</p></div>
+ <div><h3>Visualization &amp; reporting</h3><p>Tableau · Metabase · Power BI · SPSS · Excel · 3D and motion charts · storytelling</p></div>
+ <div><h3>AI &amp; automation</h3><p>Claude · agent skills · workflow design · Zapier · report creation and review</p></div>
+</div>
+<div class="brand-strip" aria-label="Software tools"><img src="media/brands/clickhouse.svg" alt="ClickHouse"><img src="media/brands/dbt.png" alt="dbt"><img src="media/brands/tableau.png" alt="Tableau"><img src="media/brands/metabase.svg" alt="Metabase"></div>
+<div class="credentials"><h3>Selected certifications</h3><p class="demo-note">Credential names, dates and status are owner supplied. Representative Credly images are actual provided badge exports, not recreated badges. Where expiry is not provided, no current validity is asserted.</p>
+<div class="credential-grid">
+ <article class="credential"><img src="media/credentials/clickhouse-professional.webp" alt="Credly badge: ClickHouse Database Professional" loading="lazy"><div><h4>ClickHouse Database Professional</h4><p>ClickHouse · 2026</p><span class="credential-status">Professional certification</span></div></article>
+ <article class="credential"><img src="media/credentials/tableau-specialist.webp" alt="Credly badge: Tableau Desktop Specialist certified" loading="lazy"><div><h4>Tableau Certified Desktop Specialist</h4><p>Tableau · 2021</p><span class="credential-status">Certification</span></div></article>
+</div>
+<div class="credential-text"><p><b>Tableau Certified Data Analyst</b> — 2021 <span class="expired">Expired Dec 2023</span></p><p><b>Anton Paar</b> — four historical service certifications <span class="expired">Expired Dec 2021</span></p></div>
+<details class="credential-more"><summary>Professional and learning badges</summary><div><p><strong>ClickHouse:</strong> Data Warehousing Professional, Database Associate, Data Warehousing Associate; Real-time Analytics with ClickHouse (2026). Listed as credential/badge or course records, not additional independent certification claims.</p><p><strong>Tableau:</strong> Early Bird; Connect to and Transform Data; Create Views and Dashboards; Explore and Analyze Data; Get Started with Tableau; Analyze and Model Data to Create Insights; Consumer, Analyst and Author badges.</p><p><strong>IBM:</strong> SQL for Data Science certificate/badge.</p></div></details>
+<details class="credential-more"><summary>Courses and continuing education</summary><div><p>Anthropic agent skills · Zapier automation courses · Cloudera SQL analytics · UC San Diego / edX statistics and data science coursework · MITx microeconomics · Saylor Austrian economics · fintech/blockchain learning · historical instrument training.</p><p class="demo-note">Courses and learning badges are not presented as accredited degrees or professional certifications.</p></div></details>
+</div></section>
 </main>
 <footer><div class="wrap"><span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Jazib Rasheed</span><a href="https://www.linkedin.com/in/jazibrasheed-thedatavizard/">Connect on LinkedIn</a><a href="#main">Back to top</a></div></footer>
 <dialog id="viewer" aria-labelledby="mediaTitle"><div class="heading"><h3 id="mediaTitle"></h3><button id="close" autofocus>Close</button></div><div id="stage"></div><p id="mCaption"></p></dialog>
-<script src="content.js"></script><script src="script.js"></script><script src="reports.js"></script><script src="explore.js"></script><script src="methods.js"></script></body></html>
+<script src="content.js"></script><script src="script.js"></script><script src="reports.js"></script><script src="explore.js"></script><script src="stories.js"></script><script src="methods.js"></script><script src="views.js"></script></body></html>

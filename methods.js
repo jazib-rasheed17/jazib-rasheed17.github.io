@@ -56,6 +56,19 @@
       flow:['Embedded category counts','Check sketch totals','Compute share and spread','Paired comparisons'],
       limits:['No filters; both sketches are always shown.','A smaller share spread is one definition of evenness.','The label colors do not measure visual contrast.','The example does not indicate which palette is preferable.']
     },
+    shuttle:{
+      grain:'One deterministic synthetic aggregate row per ordinal cycle, weekday category, relative hour slot and generic service.',
+      includes:'Four invented cycles, five generic weekday labels, three relative hour categories and three fictional services. All scenes use the service and cycle filters.',
+      excludes:'Actual passengers, clients, route names, dates, clock times, locations, schedules, monetary costs or real performance.',
+      steps:[
+        ['Generate fictional cells','Combine ordinal cycles, weekday labels, relative hours and generic services. Invent arrivals, seat slots, boardings, credit tokens and on-time events; boardings ≤ seats and on-time ≤ arrivals.','4 × 5 × 3 × 3 = 180 aggregate rows'],
+        ['Select scope','Keep matching service and cycle rows; retain all weekday and relative hour categories.','Matching rows = intersection of both filters'],
+        ['Sum components','Sum boardings, offered seat slots, simulation credits, arrival events and on-time arrival events. Counts are not unique people.','B = Σ boardings; S = Σ slots; C = Σ credits; A = Σ arrivals; O = Σ on-time'],
+        ['Compare weighted measures','Group boardings by cycle, weekday/hour and service; use each measure’s own denominator. Ratios are computed from summed components before rounding.','Fill = B/S×100; credits/boarding = C/B; on-time = O/A×100; service share = service B/B×100']
+      ],
+      flow:['Independent toy-model inputs','Service + cycle selection','Group counts and weighted ratios','Six scenes, overview and exact CSV'],
+      limits:['Entirely invented, not transformed from any real client or operational data.','Ordinal cycles and relative hours have no corresponding dates, clock times or schedules.','Boardings are not distinct riders. Offered seat slots are fictional across arrival events.','Simulation credits are comparison tokens, not money. On-time is a generated binary label, not a real-world service target.','No real costs, forecasts, capacity or performance conclusions can be inferred.']
+    },
     reportList:{
       grain:'One simulated unitless intensity per sensor and time step in a fixed animation frame.',
       includes:'All 13 synthetic sensors and 24 time steps at frame 0.',
@@ -125,6 +138,10 @@
         limits:'The swatches are invented. A more even mix does not establish contrast, legibility or creative preference.'
       };
     }
+    if(key==='shuttle'){
+      const a=f.summary;
+      return {question:'How can six related measures tell a coherent fictional shuttle story?',figure:count(a.boardings),figureLabel:'Fictional boardings in selection',pattern:a.peak[0]+' · '+a.peak[1]+' is the largest invented weekday/hour total ('+count(a.peak[2])+' boardings).',meaning:'Use the same service and cycle filters to inspect boardings, demand, service share, weighted seat fill, credits per boarding and on-time arrivals. Methodology and Data show the denominators and underlying generated aggregates.',limits:'All scenarios, labels and numbers are invented. Credits are not money, ordinal slots are not real schedules, and no real client, passenger, costs or performance is represented.'};
+    }
     const high=r.reduce((a,b)=>a[1]>=b[1]?a:b),low=r.reduce((a,b)=>a[1]<=b[1]?a:b);
     return {
       question:'Which simulated sensor has the highest peak, and what does the peak leave out?',
@@ -181,7 +198,7 @@
     const method=node('div','report-panel method-panel'),data=node('div','report-panel data-panel');
     const summaryPanel=node('div','report-panel narrative-panel');
     const panels=[summaryPanel,over,method,data],labels=['Story','Overview','Methodology','Data'],suffixes=['story','0','1','2'];
-    let active=0,step=0;
+    let active=0,step=0;const player=window.createReportStory(key);
     const tabs=labels.map((label,i)=>{
       const t=node('button','report-tab',label);t.type='button';t.id=key+'-tab-'+suffixes[i];
       t.setAttribute('role','tab');t.setAttribute('aria-controls',key+'-panel-'+suffixes[i]);
@@ -194,7 +211,7 @@
       };
       nav.append(t);return t;
     });
-    function select(i){active=i;tabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));t.tabIndex=i===j?0:-1;panels[j].hidden=i!==j});update()}
+    function select(i){active=i;tabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));t.tabIndex=i===j?0:-1;panels[j].hidden=i!==j});player.active(i===0);update()}
     root.append(nav,scope,...panels);
     const question=node('h4','narrative-question');
     const highlight=node('div','narrative-highlight'),numberBox=node('div','narrative-number-box');
@@ -208,9 +225,9 @@
     explanation.append(meaningBox,limitsBox);
     const action=node('button','narrative-next','Explore the charts →');action.type='button';
     action.onclick=()=>{select(1);tabs[1].focus()};
-    summaryPanel.append(question,highlight,explanation,action);
+    summaryPanel.append(player.element,question,highlight,explanation,action);
     function updateNarrative(f){
-      const result=narrative(key,f);
+      const result=narrative(key,f);player.update(f,result);
       for(const [el,value] of [[question,result.question],[number,result.figure],[numberLabel,result.figureLabel],[pattern,result.pattern],[meaning,result.meaning],[limit,result.limits]])if(el.textContent!==value)el.textContent=value;
     }
     const hero=node('div','method-hero');
@@ -256,7 +273,8 @@
       const f=window.reportFacts[key];
       const selected='Current view: '+f.selection;if(scope.textContent!==selected)scope.textContent=selected;
       factValues[0].textContent=f.source;factValues[1].textContent=f.selection;
-      if(active===0)updateNarrative(f);
+      // Keep the hidden Story in sync too, so returning to it never starts on stale facts.
+      updateNarrative(f);
       if(active===2){drawStory();metricContent.replaceChildren(table(['Metric','Calculation','Current result'],f.metrics,'Metric definitions for the current selection'))}
       if(active===3)records.replaceChildren(table(f.columns,f.rows,'Synthetic data · '+f.rows.length+' rows'));
     }

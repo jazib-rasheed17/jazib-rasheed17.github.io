@@ -109,6 +109,7 @@ let drag=null;c.onpointerdown=e=>{if(mode==='3d'){run(false);drag=[e.clientX,ang
 c.onpointermove=e=>{if(drag){angle=Math.max(10,Math.min(78,round(drag[1]+(e.clientX-drag[0])*.24)));$('#angle').value=angle;draw()}};
 c.onlostpointercapture=c.onpointercancel=c.onpointerup=()=>drag=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)run(false)});
+document.addEventListener('portfolio-view-change',e=>{if(e.detail.view!=='reports'||e.detail.report!=='signal')run(false);if(e.detail.report==='signal')draw()});
 reduce.addEventListener('change',e=>{if(e.matches){run(false);stopMedia()}});
 const resize=new ResizeObserver(entries=>{for(const {target} of entries)if(target===c)draw();else paint(target)});
 resize.observe(c);draw();run(false);
@@ -124,8 +125,67 @@ function paint(canvas){
  const points=Array.from({length:180},(_,i)=>{const x=i/179;return [w*x,h*(.89-.77*x*x+.10*sin(13*x+j*.065)+.028*sin(27*x)+j*.012)]});
  line(g,points,j===0?'#dcfcff':'#77cffe88',j===0?2.5:1);if(!j)for(const i of [78,105,135,161]){dot(g,points[i],5,'#fff');dot(g,points[i],3,'#2076da')}
  }return}
- if(kind==='brooklyn'||kind==='wave'){
- const dark=kind==='wave';if(dark){g.fillStyle='#142f37';g.fillRect(0,0,w,h)}
+ // An original, deliberately non-geographic NYC cityscape. Landmarks evoke the city;
+ // gold sound waves are illustrative marks, not measured complaints or locations.
+ if(kind==='brooklyn'){
+  g.save();g.scale(w/1000,h/500);
+  const box=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b)};
+  const poly=(points,fill,stroke=null,width=1)=>line(g,[...points,points[0]],stroke,width,fill);
+  const sky=g.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#102d41');sky.addColorStop(.65,'#386372');sky.addColorStop(1,'#df9a71');
+  box(0,0,1000,500,sky);
+  const glow=g.createRadialGradient(785,112,5,785,112,175);glow.addColorStop(0,'#f7c99055');glow.addColorStop(1,'#f7c99000');box(510,0,490,325,glow);
+  // A distant layered skyline. Building shapes and illuminated windows are invented design elements.
+  const buildings=[[0,216,50,112],[44,186,55,142],[102,237,38,91],[132,157,63,171],[197,195,31,133],[225,125,53,203],[278,211,43,117],[316,171,58,157],[376,222,37,106],[413,181,41,147],[452,230,45,98],[499,142,63,186],[563,194,43,134],[609,227,40,101],[648,162,42,166],[694,198,58,130],[752,218,42,110],[793,172,72,156],[861,231,50,97],[907,187,45,141],[953,212,47,116]];
+  for(const [x,y,a,b] of buildings){box(x,y,a,b,'#254555');box(x+2,y+2,a-4,2,'#416170')}
+  const facade=(x,y,a,b,col='#163846')=>{
+   box(x,y,a,b,col);box(x+a-5,y,5,b,'#102e3c');
+   for(let yy=y+13;yy<y+b-9;yy+=19)for(let xx=x+9;xx<x+a-8;xx+=13){const q=(Math.floor(xx/13)*11+Math.floor(yy/19)*7)%7;box(xx,yy,4,7,q<3?'#dca873aa':'#6c98a166')}
+  };
+  // Iconic Empire State Building, stepped Art Deco crown and antenna.
+  facade(353,145,86,183);facade(365,113,62,42);facade(375,89,42,30);box(387,63,18,28,'#153847');box(394,35,4,38,'#d5d8d3');
+  // Chrysler-inspired tiered stainless-steel crown.
+  facade(478,185,62,143,'#23505a');
+  poly([[478,185],[484,158],[492,145],[501,133],[509,107],[517,133],[526,145],[534,158],[540,185]],'#a6bebd');
+  for(const yy of [151,165,179])line(g,[[484+(179-yy)*.4,yy],[509,yy-12],[534-(179-yy)*.4,yy]],'#325667',2);
+  box(508,88,2.5,22,'#e6e1c8');
+  // One World Trade Center-inspired faceted tower and long spire.
+  poly([[600,328],[614,102],[663,91],[685,328]],'#173e50');
+  poly([[614,102],[643,130],[641,328],[600,328]],'#315e6b');poly([[643,130],[663,91],[685,328],[641,328]],'#183848');
+  for(let y=138;y<320;y+=16)line(g,[[618-(y-138)*.045,y],[657+(y-138)*.09,y]],'#6a9caa70',1.4);
+  box(641,55,3,56,'#e6e0c8');dot(g,[642.5,54],2.2,'#f8c187');
+  // Water beneath the bridge, with restrained horizontal reflections (no geography).
+  const river=g.createLinearGradient(0,318,0,500);river.addColorStop(0,'#1e4555');river.addColorStop(1,'#0e2937');box(0,325,1000,175,river);
+  for(let i=0;i<21;i++){const x=(i*157)%960,y=341+(i*29)%132;line(g,[[x,y],[Math.min(1000,x+23+(i*11)%66),y]],i%4===0?'#e9b18045':'#82c1bf35',1.7)}
+  // Brooklyn Bridge: two distinctive Gothic masonry towers, suspension cables and roadway.
+  const towerXs=[190,813],deck=350,top=145;
+  for(const x of towerXs){
+   const lx=x-42,rx=x+42;
+   poly([[lx-10,deck+44],[lx-4,top+18],[lx-4,top+4],[lx+9,top+4],[lx+9,top-7],[lx+22,top-7],[lx+22,top+4],[rx-22,top+4],[rx-22,top-7],[rx-9,top-7],[rx-9,top+4],[rx+4,top+4],[rx+4,top+18],[rx+10,deck+44]],'#bd9375','#efc6a1',2);
+   // Pointed arch cutouts mark the paired portals; dark inner edges suggest depth.
+   for(const dx of [-20,20]){
+    const cx=x+dx;g.beginPath();g.moveTo(cx-14,deck+9);g.lineTo(cx-14,top+67);g.quadraticCurveTo(cx-12,top+46,cx,top+29);g.quadraticCurveTo(cx+12,top+46,cx+14,top+67);g.lineTo(cx+14,deck+9);g.closePath();g.fillStyle='#193b49';g.fill();g.strokeStyle='#e3b795';g.lineWidth=2;g.stroke();
+   }
+   box(lx-9,top+12,102,6,'#edbe98');box(lx-8,deck+14,100,7,'#8c6b58');
+  }
+  const cableY=(x)=>{
+   if(x<towerXs[0])return top+25+160*(1-x/towerXs[0])**2;
+   if(x>towerXs[1])return top+25+160*((x-towerXs[1])/(1000-towerXs[1]))**2;
+   const t=(x-towerXs[0])/(towerXs[1]-towerXs[0]);return top+25+146*4*t*(1-t);
+  };
+  for(let x=12;x<1000;x+=22)line(g,[[x,cableY(x)],[x,deck]],'#f5d4b185',1.4);
+  const cable=Array.from({length:101},(_,i)=>[i*10,cableY(i*10)]);line(g,cable,'#f6d5b4',3.8);
+  box(0,deck-3,1000,14,'#0e2b38');box(0,deck-3,1000,3,'#e0b28e');box(0,deck+11,1000,2,'#ca9b7c');
+  // Symbolic sound wave, not an actual time series; no data markers, axes or numerical values.
+  const waveform=Array.from({length:240},(_,i)=>{const x=i/239,t=x*1000;const envelope=3+17*exp(-(((x-.26)/.13)**2))+26*exp(-(((x-.56)/.12)**2))+13*exp(-(((x-.78)/.09)**2));return [t,425+envelope*(sin(x*173)+.42*sin(x*311))]});
+  g.shadowColor='#ffc783';g.shadowBlur=10;line(g,waveform,'#ffd49e',3.6);g.shadowBlur=0;
+  // A restrained place caption, not a map or operational dashboard.
+  g.font='600 34px system-ui, sans-serif';g.fillStyle='#f4f7f4';g.textAlign='left';g.fillText('NEW YORK CITY',32,62);
+  g.font='500 18px system-ui, sans-serif';g.fillStyle='#d5e5e6';g.fillText('An illustrative urban soundscape',34,90);
+  g.restore();return;
+ }
+ if(window.paintReportGallery&&window.paintReportGallery(ctx,kind))return;
+ if(kind==='wave'){
+ const dark=true;if(dark){g.fillStyle='#142f37';g.fillRect(0,0,w,h)}
  else{g.save();g.translate(w*.55,h*.55);g.rotate(-.32);for(let i=-35;i<35;i++){line(g,[[-w,i*h*.074],[w,i*h*.074]],'#fff6',i%6===0?2:1);line(g,[[i*w*.094,-h],[i*w*.094,h]],'#fff7',1)}g.restore()}
  for(let i=0;i<127;i++){const x=i/126,a=.018+(.64+.36*sin(74*x)**2)*(.13*exp(-(((x-.19)/.06)**2))+.37*exp(-(((x-.42)/.095)**2))+.27*exp(-(((x-.62)/.065)**2))+.17*exp(-(((x-.8)/.06)**2)));
  line(g,[[w*x,h*(.5-a)],[w*x,h*(.5+a)]],dark?'#ffb899':(i%8===0?'#c25036':'#773426'),Math.max(1.4,w/220))}
@@ -182,7 +242,9 @@ function openItem(item){
  modal.showModal()
 }
 $('#close').onclick=()=>modal.close();
+document.addEventListener('portfolio-view-change',()=>{if(modal.open)modal.close()});
 modal.onclose=()=>{stopMedia();activeMedia=null;stage.querySelectorAll('canvas').forEach(el=>resize.unobserve(el));stage.replaceChildren()};
+document.addEventListener('reportfacts',()=>document.querySelectorAll('#media canvas,#stage canvas').forEach(paint));
 gallery.forEach(item=>{
  const tile=make('button','tile'),preview=make('span','thumb');
  const type=item.type==='video'?'Video':item.type==='animated'?'Animation':'Image';

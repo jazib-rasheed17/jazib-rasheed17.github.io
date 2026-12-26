@@ -1,31 +1,5 @@
 'use strict';
 (() => {
-  // Highlight the current section without changing the URL, focus or history.
-  const header=document.querySelector('header');
-  const links=Array.from(document.querySelectorAll('#navigation a[href^="#"]'));
-  const sections=links.map(a=>document.getElementById(a.hash.slice(1)));
-  let queued=false;
-  function follow(){
-    queued=false;
-    const line=header.getBoundingClientRect().bottom+Math.min(125,innerHeight*.19);
-    let current=0;
-    sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=line)current=i});
-    if(scrollY+innerHeight>=document.documentElement.scrollHeight-3){
-      const target=links.findIndex(a=>a.hash===window.location.hash);
-      current=target>0&&sections[target].getBoundingClientRect().top>=header.getBoundingClientRect().bottom-3 ? target : sections.length-1;
-    }
-    links.forEach((a,i)=>{
-      if(i===current)a.setAttribute('aria-current','location');
-      else a.removeAttribute('aria-current');
-    });
-  }
-  function queue(){if(!queued){queued=true;requestAnimationFrame(follow)}}
-  for(const event of ['scroll','resize','pageshow','hashchange','popstate'])window.addEventListener(event,queue,{passive:true});
-  new ResizeObserver(queue).observe(document.body);
-  follow();
-})();
-
-(() => {
   const list=document.getElementById('article-list');
   const node=(tag,cls='',copy='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=copy;return el};
   const percentage=v=>Number((100*v).toFixed(1))+'%';
@@ -72,12 +46,19 @@
 })();
 
 (() => {
-  // An orthographic view of a unitless mathematical field on a regular hexagonal lattice.
+  // Original fictional waterfront city geometry, inspired by New York. No map tiles or real observations.
   const el=key=>document.getElementById('hex-'+key);
   const canvas=el('map'),g=canvas.getContext('2d'),pin=el('pin');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const {sin,cos,PI,exp,sqrt,round}=Math;
-  const cells=[],radius=6,deg=PI/180;
+  const cells=[],radius=8,deg=PI/180;
+  // Three deliberately invented land masses, separated by two broad waterways.
+  const land=[
+    [[-11,-11],[-4,-11],[-3,-7],[-5,-3],[-6,1],[-7,5],[-7,11],[-12,11],[-12,-6]],
+    [[1,-12],[4,-10],[3.6,-6],[1.7,-2],[-.6,2],[-2.2,6],[-4,9],[-5.1,8],[-4.8,4],[-3.6,0],[-2.1,-4],[-.2,-8]],
+    [[6,-11],[12,-11],[13,-2],[13,11],[-2,11],[-.2,7],[2.2,3],[4.1,-1],[5.5,-5]]
+  ];
+  const isLand=(x,y)=>land.some(p=>inside(p,x,y));
   const cellValue=(x,y)=>{
     const bump=(u,v,s)=>exp(-((x-u)**2+(y-v)**2)/(2*s*s));
     return Math.max(1,Math.min(100,round(5+78*bump(-2,-1.6,2.38)+55*bump(4.35,2,2.2)+40*bump(-5.6,4,1.6)+19*bump(3,-5,1.8)+5*(1+sin(.81*x+1.24*y)))));
@@ -86,7 +67,7 @@
     let col=0;
     for(let q=Math.max(-radius,-r-radius);q<=Math.min(radius,radius-r);q++){
       const x=sqrt(3)*(q+r/2),y=1.5*r;
-      cells.push({x,y,row:r+radius+1,col:++col,value:cellValue(x,y),index:cells.length});
+      if(isLand(x,y))cells.push({x,y,row:r+radius+1,col:++col,value:cellValue(x,y),index:cells.length});
     }
   }
   const peak=cells.reduce((p,c)=>p.value>=c.value?p:c).index;
@@ -110,21 +91,32 @@
     const d=Math.min(2,window.devicePixelRatio||1);
     if(canvas.width!==round(w*d)||canvas.height!==round(h*d)){canvas.width=round(w*d);canvas.height=round(h*d)}
     g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineJoin='round';
-    const a=angle*deg,tilt=overhead?1:.53,scale=Math.min(w/24,(h-40)/(overhead?23:17.6));
-    const midX=w*.5,midY=overhead?h*.533:h*.616;
+    const a=angle*deg,tilt=overhead?1:.59,scale=Math.min(w/40,(h-28)/(overhead?39:30));
+    const midX=w*.5,midY=overhead?h*.5:h*.57;
     const grid=cells.map(c=>({...c,u:c.x*cos(a)-c.y*sin(a),v:c.x*sin(a)+c.y*cos(a)})).sort((one,two)=>one.v-two.v);
-    const offsets=Array.from({length:6},(_,i)=>[.953*cos(a+(30+60*i)*deg),.953*sin(a+(30+60*i)*deg)]);
+    const offsets=Array.from({length:6},(_,i)=>[.78*cos(a+(30+60*i)*deg),.78*sin(a+(30+60*i)*deg)]);
     const project=(u,v,z)=>[midX+scale*u,midY+scale*(tilt*v-z)];
-    // A faint base plane and subtle shadow separate the columns from the page.
-    if(!overhead){
-      g.save();g.translate(midX,midY+scale*.6);g.scale(1,tilt);
-      const shadow=g.createRadialGradient(0,0,scale*3,0,0,scale*12);
-      shadow.addColorStop(0,'rgba(11,74,75,.22)');shadow.addColorStop(1,'rgba(11,74,75,0)');
-      g.fillStyle=shadow;g.fillRect(-scale*12,-scale*12,scale*24,scale*24);g.restore();
+    const mapPoint=(x,y,z=0)=>project(x*cos(a)-y*sin(a),x*sin(a)+y*cos(a),z);
+    const base=[[-14,-13],[14,-13],[14,13],[-14,13]];
+    if(!overhead)polygon(base.map(([x,y])=>mapPoint(x,y,-.65)),'#608593','#527886',1);
+    polygon(base.map(([x,y])=>mapPoint(x,y)),'#aed4df','#8aaeb7',.65);
+    // Darker water edge and pale urban land. Road grid clips to fictional coastlines.
+    for(const shape of land){
+      const pts=shape.map(([x,y])=>mapPoint(x,y,.05));
+      polygon(pts,'#f2f0df','#b8bba7',.9);
+      g.save();g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();
+      for(let k=-20;k<=20;k+=1.35){
+        const p0=mapPoint(k,-18,.07),p1=mapPoint(k+6,18,.07),p2=mapPoint(-18,k,.07),p3=mapPoint(18,k-5,.07);
+        g.strokeStyle='#fffdf4';g.lineWidth=Math.max(.6,scale*.12);g.beginPath();g.moveTo(...p0);g.lineTo(...p1);g.moveTo(...p2);g.lineTo(...p3);g.stroke();
+      }
+      g.restore();
+    }
+    for(const bridge of [[[-5,-4],[-1.8,-3]],[[-5,4],[-2,4]],[[1.5,0],[4.2,1]],[[-2,6],[1,7]]]){
+      const pts=bridge.map(([x,y])=>mapPoint(x,y,.08));g.strokeStyle='#627985';g.lineWidth=Math.max(2,scale*.21);g.beginPath();g.moveTo(...pts[0]);g.lineTo(...pts[1]);g.stroke();g.strokeStyle='#faf3d4';g.lineWidth=Math.max(1,scale*.11);g.stroke();
     }
     faces=[];let anchor;
     for(const cell of grid){
-      const z=overhead?0:.15+cell.value*.082;
+      const z=overhead?0:.15+cell.value*.052;
       const foot=offsets.map(([x,y])=>project(cell.u+x,cell.v+y,0));
       const cap=offsets.map(([x,y])=>project(cell.u+x,cell.v+y,z));
       const chosen=cell.index===selected;
@@ -147,7 +139,7 @@
     g.beginPath();g.arc(px,py,4.2,0,PI*2);g.fillStyle='#ffdb83';g.fill();g.strokeStyle='#132f33';g.lineWidth=2;g.stroke();
   }
   function stop(){
-    spin=false;last=null;cancelAnimationFrame(raf);rotate.dataset.active='false';rotate.textContent=motion.matches?'Rotate 30°':'Rotate';
+    spin=false;last=null;cancelAnimationFrame(raf);rotate.dataset.active='false';rotate.textContent=motion.matches?'Rotate 30°':'Rotate';rotate.setAttribute('aria-label',motion.matches?'Rotate city view 30 degrees':'Start rotating city view');
   }
   function setAngle(v){
     angle=(v%360+360)%360;turn.value=round(angle)%360;turn.setAttribute('aria-valuetext',turn.value+' degrees');render();
@@ -171,8 +163,8 @@
   }
   function setTop(v){
     overhead=v;top.dataset.active=String(v);top.textContent=v?'3D view':'Top view';
-    el('help').textContent=v?'Top view · Darker cells have higher values. Select a cell or use the column slider.':'Drag to rotate or select a column. Taller, darker columns have higher values. The gold marker shows your selection.';
-    canvas.setAttribute('aria-label',v?'Top view of the synthetic grid, coloured by value. All values follow.':'3D view of the synthetic grid. Height and colour represent a value from 0 to 100. All values follow.');
+    el('help').textContent=v?'Fictional waterfront city, top view. Darker cells have higher invented values. Select a cell or use the column slider.':'NYC-inspired, invented geography and unitless values. Drag or use controls; taller, darker columns have higher values.';
+    canvas.setAttribute('aria-label',v?'Top view of the fictional city, coloured by synthetic value. All values follow.':'3D view of a fictional New York-inspired waterfront city. Height and colour represent an invented value from 0 to 100. All values follow.');
     setAngle(v?0:25);
   }
   function inside(pts,x,y){
@@ -207,7 +199,7 @@
   rotate.onclick=()=>{
     if(spin)return stop();
     if(motion.matches){setAngle(angle+30);return}
-    spin=true;rotate.dataset.active='true';rotate.textContent='Pause';raf=requestAnimationFrame(tick);
+    spin=true;rotate.dataset.active='true';rotate.textContent='Pause';rotate.setAttribute('aria-label','Pause city rotation');raf=requestAnimationFrame(tick);
   };
   top.onclick=()=>{stop();setTop(!overhead)};
   el('reset').onclick=()=>{stop();setTop(false);select(peak)};
@@ -235,9 +227,17 @@
     t.append(body);el('data').append(t);
   }
   table();select(peak);setTop(false);stop();
+  // Default rotation only for users who have not requested reduced motion.
+  if(!motion.matches&&!document.hidden)rotate.click();
   el('details').ontoggle=()=>{if(el('details').open)stop()};
   new ResizeObserver(render).observe(canvas);
   if('IntersectionObserver' in window)new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)stop()}).observe(canvas);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   motion.addEventListener('change',()=>stop());
+  let homeVisited=false;
+  document.addEventListener('portfolio-view-change',e=>{
+    if(e.detail.view!=='main'){stop();return}
+    if(!homeVisited&&!spin&&!motion.matches&&!document.hidden)rotate.click();
+    homeVisited=true;render();
+  });
 })();
